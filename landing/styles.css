@@ -502,7 +502,6 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:
 .city-stay b{font-weight:600;color:#fff}
 .city-drop{margin-top:12px;font:800 30px/1 var(--display);letter-spacing:-.035em;color:var(--accent)}
 .city-drop span{font:700 14px/1 var(--display);letter-spacing:-.01em}
-.city-k{margin-top:5px;font:600 11.5px/1.4 var(--text);letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.62)}
 .explore-cta{margin-top:28px}
 .explore-fine{margin-top:22px;font:400 12.5px/1.65 var(--text);color:var(--muted);max-width:860px}
 @media (min-width:720px){
