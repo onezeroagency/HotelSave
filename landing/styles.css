@@ -450,12 +450,22 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:
 
 /* ============ v8.2: compatibility strip, how opener, city examples, footer ============ */
 
-/* --- compatibility strip (typographic wordmarks, nominative use) --- */
+/* --- compatibility strip (brand logos, nominative use; full disclaimer in
+   the footer). Grayscale keeps ten competing palettes from shouting. --- */
 .works-with{background:var(--paper);padding:30px 0 26px;box-shadow:inset 0 -1px 0 var(--line)}
 .ww-eyebrow{font:700 12px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.ww-row{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 28px}
-.ww-row li{font:700 clamp(15px,2.4vw,18px)/1.2 var(--display);letter-spacing:-.015em;color:#51606E;opacity:.92}
-.ww-fine{margin-top:14px;font:400 12.5px/1.55 var(--text);color:var(--muted);max-width:720px}
+.ww-row{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:16px 30px}
+.ww-logo{display:block;width:auto;height:22px;filter:grayscale(1);opacity:.6}
+.ww-h20{height:20px}.ww-h24{height:24px}.ww-h26{height:26px}.ww-h28{height:28px}.ww-h30{height:30px}
+@media (prefers-reduced-motion:no-preference){.ww-logo{transition:filter .25s ease,opacity .25s ease}}
+.ww-row li:hover .ww-logo{filter:none;opacity:1}
+.ww-word{font:700 17px/1.2 var(--display);letter-spacing:-.015em;color:#6A7684}
+@media (max-width:479px){
+  .ww-row{gap:14px 22px}
+  .ww-logo{height:19px}
+  .ww-h20{height:17px}.ww-h24{height:20px}.ww-h26{height:22px}.ww-h28{height:24px}.ww-h30{height:25px}
+  .ww-word{font-size:15px}
+}
 
 /* --- #how opener --- */
 .h-accent-deep{color:var(--accent-deep)}
