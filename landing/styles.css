@@ -452,7 +452,7 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:
 
 /* --- compatibility strip (brand logos, nominative use; full disclaimer in
    the footer). Grayscale keeps ten competing palettes from shouting. --- */
-.works-with{background:var(--paper);padding:36px 0 32px;box-shadow:inset 0 -1px 0 var(--line)}
+.works-with{background:var(--paper);padding:var(--sec-y) 0;box-shadow:inset 0 -1px 0 var(--line)}
 .ww-eyebrow{font:700 12px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
 /* Centered wrap: every line the row breaks into is centered, so two or three
    lines read as a composed block instead of a ragged list with orphans */
