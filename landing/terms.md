@@ -1,6 +1,6 @@
 # MyRoomWatch — Terms of Service
 
-Last updated: 27 November 2026 · Canonical: https://www.myroomwatch.com/terms
+Last updated: 1 December 2026 · Canonical: https://www.myroomwatch.com/terms
 
 These terms cover your use of MyRoomWatch, operated by **SIA ONEZERO** (Latvia, EU). By creating an account you agree to them.
 
@@ -32,7 +32,11 @@ MyRoomWatch is currently in beta. Features may change or break, and we may conta
 
 ## 6. Pricing and cancellation
 
-A free plan monitors one active refundable booking at a time, with no card required. The Pro plan covers every booking you forward: members who join during the beta are Founding Members and pay $49 per year, billed annually through Stripe's hosted checkout, keeping that rate for as long as their subscription remains active; the regular price after the beta is $149 per year. There is no monthly plan. Subscriptions are cancellable at any time, effective at the end of the paid period, with no notice required.
+A free plan monitors one active refundable booking at a time, with no card required. The Pro plan covers every booking you forward: members who join during the beta are Founding Members and pay $49 per year, billed annually through Stripe's hosted checkout, keeping that rate for as long as their subscription remains active; the regular price after the beta is $149 per year. There is no monthly plan.
+
+Founding Member purchases include a 30-day money-back guarantee. If you email hello@myroomwatch.com within 30 days of payment and ask for a refund, we will refund the $49 in full, no questions asked, and the subscription will end immediately. After those 30 days, subscriptions remain cancellable at any time, with no notice required, effective at the end of the paid period; unused time after the 30-day window is not refunded.
+
+If you are a consumer in the EU or EEA, you may also have a statutory 14-day right of withdrawal for distance contracts. Our 30-day money-back guarantee runs from the day of payment and is at least as favourable: you can use it to request a full refund by emailing hello@myroomwatch.com.
 
 ## 7. Affiliate links
 

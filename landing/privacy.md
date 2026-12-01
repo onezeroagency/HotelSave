@@ -1,6 +1,6 @@
 # MyRoomWatch — Privacy Policy
 
-Last updated: 27 November 2026 · Canonical: https://www.myroomwatch.com/privacy
+Last updated: 1 December 2026 · Canonical: https://www.myroomwatch.com/privacy
 
 MyRoomWatch watches a hotel booking you already made and emails you about 48 hours before your free-cancellation deadline, telling you if we've seen lower rates for your dates. To do that we need a small amount of information about you and that booking. This page explains exactly what we hold, why, and how to get rid of it.
 

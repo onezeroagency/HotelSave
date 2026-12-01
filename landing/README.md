@@ -11,11 +11,21 @@ Notes:
 - Brand tokens are CSS variables at the top of styles.css (--ink, --accent, …) — retheme by editing those.
 - CTA links point to #pricing / # placeholders; wire them to your signup URL.
 
-## og.png credit
+## Brand logo assets (img/logos/)
 
-The social-preview image (`og.png`) is a static render of the dashboard inside a
-laptop frame, produced with HorizonX's Laptop Mockup. The laptop 3D model is
-"MacBook Pro M3 16-inch 2024" by jackbaeten
-(https://sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4),
-licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); rigged by
-William Laverty (MIT); logos removed, re-posed and re-materialled by HorizonX.
+The `#works-with` strip uses brand wordmark SVGs downloaded from Wikimedia
+Commons (each tagged Public domain there as a text-only logo; the trademarks
+themselves belong to their owners — used nominatively to state compatibility,
+with the non-affiliation disclaimer in the page footer):
+
+- booking.svg — File:Booking.com Logo.svg
+- expedia.svg — File:Expedia Logo 2023.svg
+- hotelscom.svg — File:Hotels.com Logo 2025.svg
+- agoda.svg — File:Agoda Logo 2022.svg
+- marriott.svg — File:Marriott International.svg
+- hilton.svg — File:Hilton Worldwide logo.svg
+- hyatt.svg — File:Hyatt Logo.svg
+- ihg.svg — File:IHG Hotels & Resorts logo.svg
+
+Accor appears as plain text because Commons only carries the retired
+"AccorHotels" 2016 logo, not the current ACCOR wordmark.

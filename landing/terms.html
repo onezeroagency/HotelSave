@@ -5,69 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terms of Service — MyRoomWatch</title>
 <meta name="description" content="The terms you agree to when using MyRoomWatch: what we do, what we don't, and where the limits are.">
-<link rel="canonical" href="https://www.myroomwatch.com/terms">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://www.myroomwatch.com/terms">
-<meta property="og:site_name" content="MyRoomWatch">
-<meta property="og:locale" content="en">
-<meta property="og:title" content="Terms of Service — MyRoomWatch">
-<meta property="og:description" content="The terms you agree to when using MyRoomWatch: what we do, what we don't, and where the limits are.">
-<meta property="og:image" content="https://www.myroomwatch.com/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MyRoomWatch — watch a refundable hotel booking and get an email before your free-cancellation deadline">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Terms of Service — MyRoomWatch">
-<meta name="twitter:description" content="The terms you agree to when using MyRoomWatch: what we do, what we don't, and where the limits are.">
-<meta name="twitter:image" content="https://www.myroomwatch.com/og.png">
-<meta name="twitter:image:alt" content="MyRoomWatch — watch a refundable hotel booking and get an email before your free-cancellation deadline">
-<meta name="theme-color" content="#0D2137">
-<link rel="alternate" type="text/markdown" href="https://www.myroomwatch.com/terms.md">
-<link rel="describedby" href="https://www.myroomwatch.com/llms.txt">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="styles.css">
-
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '955713480660923');
-fbq('track', 'PageView');
-// Shared tracker: mrwFb(name, params, eventId) — eventId pairs the browser
-// event with its Conversions API twin for deduplication.
-window.mrwFb = function (name, params, eventId) {
-  try { fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
-};
-// Server-side companion: posts the event to our API so the Conversions API
-// receives the same event_id (plus _fbp/_fbc, and the email when known).
-// text/plain keeps sendBeacon preflight-free; the API parses the body as JSON.
-window.mrwFbBeacon = function (eventName, eventId, email) {
-  try {
-    var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
-    var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
-    var body = JSON.stringify({
-      event_name: eventName,
-      event_id: eventId,
-      event_source_url: location.href.split("#")[0],
-      fbp: fbp ? decodeURIComponent(fbp[1]) : null,
-      fbc: fbc ? decodeURIComponent(fbc[1]) : null,
-      email: email || null
-    });
-    var url = "https://api.myroomwatch.com/billing/meta/event";
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
-    } else {
-      fetch(url, { method: "POST", body: body, keepalive: true });
-    }
-  } catch (e) {}
-};
-</script>
-<noscript><img height="1" width="1" style="display:none" alt=""
-src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
-<!-- End Meta Pixel -->
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 
@@ -76,15 +15,15 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
     <a class="logo" href="/"><span class="logo-mark"></span>MyRoomWatch</a>
     <nav class="nav">
       <a href="/#how">How it works</a>
-      <a class="btn btn-ghost" href="/dashboard">Sign in</a>
-      <a class="btn btn-dark" href="/#start">Start watching, free</a>
+      <a class="btn btn-ghost" href="/dashboard.html">Sign in</a>
+      <a class="btn btn-dark" href="/#start">Start saving</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap legal">
   <h1>Terms of Service</h1>
-  <p class="updated">Last updated: 27 November 2026</p>
+  <p class="updated">Last updated: 1 December 2026</p>
 
   <p class="lede">These terms cover your use of MyRoomWatch, operated by
   <strong>SIA ONEZERO</strong> (Latvia, EU). By creating an account you agree to them.</p>
@@ -130,8 +69,17 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
   during the beta are Founding Members and pay $49 per year, billed annually
   through Stripe's hosted checkout, keeping that rate for as long as their
   subscription remains active; the regular price after the beta is $149 per
-  year. There is no monthly plan. Subscriptions are cancellable at any time,
-  effective at the end of the paid period, with no notice required.</p>
+  year. There is no monthly plan.</p>
+  <p>Founding Member purchases include a 30-day money-back guarantee. If you
+  email hello@myroomwatch.com within 30 days of payment and ask for a refund,
+  we will refund the $49 in full, no questions asked, and the subscription
+  will end immediately. After those 30 days, subscriptions remain cancellable
+  at any time, with no notice required, effective at the end of the paid
+  period; unused time after the 30-day window is not refunded.</p>
+  <p>If you are a consumer in the EU or EEA, you may also have a statutory
+  14-day right of withdrawal for distance contracts. Our 30-day money-back
+  guarantee runs from the day of payment and is at least as favourable: you
+  can use it to request a full refund by emailing hello@myroomwatch.com.</p>
 
   <h2>7. Affiliate links</h2>
   <p>Some links in our alerts may be affiliate links: if you rebook through one, we
@@ -164,16 +112,8 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
 <footer class="site-footer">
   <div class="wrap">
     <a class="logo" href="/"><span class="logo-mark"></span>MyRoomWatch</a>
-    <div class="fcol">
-      <ul class="footer-guides">
-        <li><a href="/hotel-price-drop-tracker">Hotel price drop tracker</a></li>
-        <li><a href="/booking-com-price-drop">Booking.com price drop</a></li>
-        <li><a href="/expedia-price-drop">Expedia price drop</a></li>
-        <li><a href="/free-cancellation-hotel-rebooking">Free-cancellation rebooking</a></li>
-      </ul>
-      <p>© 2026 MyRoomWatch · SIA ONEZERO, Latvia, EU · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/dashboard">Sign in</a> · <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a><br>
-         We read the booking you forward and email you back. You always rebook yourself.</p>
-    </div>
+    <p>© 2026 MyRoomWatch · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
+       · <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a></p>
   </div>
 </footer>
 </body>
