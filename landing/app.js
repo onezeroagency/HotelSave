@@ -1,6 +1,8 @@
 /* MyRoomWatch v8 interactions. Vanilla, dependency-free, honours
-   prefers-reduced-motion (completed end states, no scrubbing or looping).
-   All prices and bookings on this page are labelled examples. */
+   prefers-reduced-motion: movement effects (slides, blips, scrubbing) are
+   disabled, but the hero card still ticks its example numbers — changing
+   digits are information, not motion. All prices and bookings on this page
+   are labelled examples. */
 (function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
@@ -49,19 +51,22 @@
     stateText.textContent = "Same room confirmed";
   }
   if (watch) {
-    if (reduce) { finalState(); }
-    else {
-      var wi = 0;
-      var run = function () {
-        watch.classList.remove("done"); wi = 0; setStep(0);
-        var t = setInterval(function () {
-          wi++;
-          if (wi < steps.length) { setStep(wi); nightly.classList.remove("blip"); void nightly.offsetWidth; nightly.classList.add("blip"); }
-          else { clearInterval(t); finalState(); setTimeout(run, 4200); }
-        }, 1100);
-      };
-      run();
-    }
+    /* Runs under reduced motion too: only the blip/slide effects are
+       dropped there (the CSS reduce rules make .rebooked appear with no
+       transition), so the card never reads as frozen. */
+    var wi = 0;
+    var run = function () {
+      watch.classList.remove("done"); wi = 0; setStep(0);
+      var t = setInterval(function () {
+        wi++;
+        if (wi < steps.length) {
+          setStep(wi);
+          if (!reduce) { nightly.classList.remove("blip"); void nightly.offsetWidth; nightly.classList.add("blip"); }
+        }
+        else { clearInterval(t); finalState(); setTimeout(run, 4200); }
+      }, 1100);
+    };
+    run();
   }
 
   /* 3. Countdown ring to the cancellation deadline (example: 72h window) */
@@ -72,7 +77,8 @@
     cd.textContent = hh + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     ring.style.strokeDashoffset = (C * (1 - left / cdTotal)).toFixed(1);
   }
-  if (cd && ring) { drawCd(); if (!reduce) setInterval(function () { left = left > 0 ? left - 1 : cdTotal; drawCd(); }, 1000); }
+  /* The deadline countdown ticks under reduced motion as well. */
+  if (cd && ring) { drawCd(); setInterval(function () { left = left > 0 ? left - 1 : cdTotal; drawCd(); }, 1000); }
 
   /* 4. #how: connected rail + auto-cycling steps with per-step viz motion */
   var stepsList = $("steps"), rail = $("rail-fill");
