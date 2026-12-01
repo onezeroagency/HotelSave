@@ -56,6 +56,9 @@ def test_checkout_completed_upgrades_to_pro_and_unlocks(auth_client, monkeypatch
     _mock_webhook(monkeypatch, {
         "type": "checkout.session.completed",
         "data": {"object": {
+            "id": "cs_plan_1",
+            "mode": "subscription",
+            "payment_status": "paid",
             "customer": "cus_test123",
             "customer_details": {"email": "Traveler@Example.COM"},
         }},
@@ -81,6 +84,9 @@ def test_checkout_from_unknown_email_creates_pro_account(client, db_session, mon
     _mock_webhook(monkeypatch, {
         "type": "checkout.session.completed",
         "data": {"object": {
+            "id": "cs_plan_2",
+            "mode": "subscription",
+            "payment_status": "paid",
             "customer": "cus_new9",
             "customer_details": {"email": "buyer@example.com"},
         }},

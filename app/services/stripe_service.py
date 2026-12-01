@@ -4,6 +4,7 @@ status onto User.plan_status and pauses monitoring for past_due/canceled.
 Real keys go in .env. Until then create_checkout_session raises a clear error so
 the wiring is obvious but nothing pretends to charge anyone."""
 
+import json
 import logging
 
 import stripe
@@ -56,9 +57,18 @@ def create_checkout_session(customer_email: str, success_url: str, cancel_url: s
 
 
 def verify_webhook(payload: bytes, signature: str) -> dict:
-    """Verify a Stripe webhook signature and return the parsed event."""
+    """Verify a Stripe webhook signature and return the event as PLAIN dicts.
+
+    construct_event returns a stripe Event object, and on current
+    stripe-python calling dict methods like .get() on it raises
+    ("'get' is a dict method, but a Event is not a dict") — which 500'd the
+    live webhook. The signature check still goes through the library; the
+    body the handler works on is our own json.loads of the raw payload, so
+    the handler's dict access can never depend on the stripe lib's object
+    model again."""
     if not settings.stripe_webhook_secret:
         raise RuntimeError("STRIPE_WEBHOOK_SECRET not configured")
-    return stripe.Webhook.construct_event(
+    stripe.Webhook.construct_event(
         payload, signature, settings.stripe_webhook_secret
-    )
+    )  # raises stripe.SignatureVerificationError on a bad signature
+    return json.loads(payload)

@@ -3,6 +3,7 @@ browser-event relay, and the guarantees around it — dollars not cents, dedupe
 on the Stripe session id, the token never logged, and plan-sync/caps intact."""
 
 import hashlib
+import json
 import logging
 
 import pytest
@@ -54,6 +55,8 @@ def _checkout_event(email="buyer@example.com", amount_total=4900):
         "type": "checkout.session.completed",
         "data": {"object": {
             "id": "cs_test_abc123",
+            "mode": "subscription",
+            "payment_status": "paid",
             "customer": "cus_capi1",
             "customer_details": {"email": email},
             "amount_total": amount_total,
@@ -119,6 +122,8 @@ def test_capi_failure_never_fails_webhook_or_logs_token(
         "type": "checkout.session.completed",
         "data": {"object": {
             "id": "cs_test_other",
+            "mode": "subscription",
+            "payment_status": "paid",
             "customer": "cus_capi1",
             "customer_details": {"email": "traveler@example.com"},
             "amount_total": 4900,
@@ -193,3 +198,73 @@ def test_free_cap_still_enforced_with_capi_wired(auth_client, capi_calls):
     }
     assert auth_client.post("/jobs", json=payload).status_code == 201
     assert auth_client.post("/jobs", json=payload).status_code == 402
+
+
+class _StripeEventLike:
+    """Mimics current stripe-python's Event object: NOT a dict — any dict-style
+    access raises, exactly like the live crash at `event.get("type", "")`."""
+
+    def _boom(self, *a, **k):
+        raise AttributeError(
+            "'get' is a dict method, but a Event is not a dict. Use .to_dict() to convert it."
+        )
+
+    get = _boom
+    __getitem__ = _boom
+    keys = _boom
+
+
+def test_webhook_survives_stripe_event_object_and_is_idempotent(
+    auth_client, capi_calls, monkeypatch
+):
+    """Regression for the live 1 Dec failure: construct_event returns a Stripe
+    Event OBJECT; the handler must work from the raw payload, apply pro on a
+    paid subscription session with client_reference_id=None, return 200, and
+    stay a no-op (no second Purchase) when Stripe retries the delivery."""
+    monkeypatch.setattr(settings, "stripe_webhook_secret", "whsec_test")
+    monkeypatch.setattr(
+        "app.services.stripe_service.stripe.Webhook.construct_event",
+        lambda payload, sig, secret: _StripeEventLike(),
+    )
+    payload = json.dumps({
+        "id": "evt_regress_1",
+        "type": "checkout.session.completed",
+        "data": {"object": {
+            "id": "cs_live_regress1",
+            "mode": "subscription",
+            "payment_status": "paid",
+            "customer": "cus_regress1",
+            "client_reference_id": None,
+            "customer_details": {"email": "Traveler@Example.com"},
+            "amount_total": 4900,
+            "currency": "usd",
+        }},
+    }).encode()
+
+    r = auth_client.post(
+        "/billing/webhook", content=payload, headers={"stripe-signature": "t=1,v1=x"}
+    )
+    assert r.status_code == 200
+    assert auth_client.get("/auth/me").json()["plan_status"] == "pro"
+    purchases = [c for c in capi_calls if c["json"]["data"][0]["event_name"] == "Purchase"]
+    assert len(purchases) == 1
+    assert purchases[0]["json"]["data"][0]["event_id"] == "cs_live_regress1"
+
+    # Stripe retried the live event — the second delivery must be 200, keep
+    # pro, and not fire a second CAPI Purchase.
+    r2 = auth_client.post(
+        "/billing/webhook", content=payload, headers={"stripe-signature": "t=1,v1=x"}
+    )
+    assert r2.status_code == 200
+    assert auth_client.get("/auth/me").json()["plan_status"] == "pro"
+    purchases = [c for c in capi_calls if c["json"]["data"][0]["event_name"] == "Purchase"]
+    assert len(purchases) == 1
+
+
+def test_webhook_ignores_unpaid_checkout_session(auth_client, capi_calls, monkeypatch):
+    ev = _checkout_event(email="traveler@example.com")
+    ev["data"]["object"]["payment_status"] = "unpaid"
+    _mock_webhook(monkeypatch, ev)
+    assert auth_client.post("/billing/webhook", json={}).status_code == 200
+    assert auth_client.get("/auth/me").json()["plan_status"] == "free"
+    assert not [c for c in capi_calls if c["json"]["data"][0]["event_name"] == "Purchase"]

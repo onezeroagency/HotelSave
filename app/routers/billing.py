@@ -53,49 +53,73 @@ async def stripe_webhook(
     except Exception:  # invalid signature / payload
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid webhook")
 
+    # `event` is plain JSON (verify_webhook json.loads the raw payload after
+    # the signature check), so dict access here is always safe.
     event_type = event.get("type", "")
+    event_id = event.get("id", "")
     obj = event.get("data", {}).get("object", {})
 
     if event_type == "checkout.session.completed":
-        # Payment Link checkout: nothing forces signup first, so the session's
-        # email is the join key. Save the customer id so later subscription
-        # events (which carry no email) still find this user.
+        session_id = obj.get("id") or ""
         customer_id = obj.get("customer")
-        email = _session_email(obj)
-        user = _find_user(db, customer_id, email)
-        if user is None and email:
-            # A buyer without an account: create one so the payment is never
-            # orphaned. The magic-link flow makes it claimable only by the
-            # owner of that email address.
-            user = models.User(email=email)
-            db.add(user)
-            logger.info("Checkout from unknown email %s — account created", email)
-        if user:
-            if customer_id:
-                user.stripe_customer_id = customer_id
-            user.plan_status = PlanStatus.pro.value
-            db.commit()
-            logger.info("Checkout completed: %s -> pro", user.email)
-
-            # Server-side Purchase for Meta, AFTER plan-sync so measurement can
-            # never get in the way of entitlement. Deduplicated against the
-            # browser pixel by event_id = the Checkout Session id; value is in
-            # currency units (49.00), not Stripe's cents. Never fails the
-            # webhook: send_event swallows its own errors.
-            amount = obj.get("amount_total")
-            value = round(amount / 100, 2) if isinstance(amount, (int, float)) else 49.00
-            currency = (obj.get("currency") or "usd").upper()
-            meta_capi.send_event(
-                "Purchase",
-                obj.get("id") or f"stripe-cus-{customer_id}",
-                email=user.email,
-                fbp=user.meta_fbp,
-                fbc=user.meta_fbc,
-                event_source_url=f"{settings.site_base_url}/pricing",
-                custom_data={"value": value, "currency": currency, **meta_capi.CONTENT},
+        if obj.get("mode") == "subscription" and obj.get("payment_status") == "paid":
+            # Payment Link checkout: client_reference_id is null there, so the
+            # session's email is the join key. Save the customer id so later
+            # subscription events (which carry no email) still find this user.
+            email = _session_email(obj)
+            user = _find_user(
+                db, customer_id, email,
+                client_reference_id=obj.get("client_reference_id"),
             )
+            if user is None and email:
+                # A buyer without an account: create one so the payment is never
+                # orphaned. The magic-link flow makes it claimable only by the
+                # owner of that email address.
+                user = models.User(email=email)
+                db.add(user)
+                logger.info("Checkout from unknown email %s — account created", email)
+            if user:
+                # Idempotent: Stripe retries deliveries, and applying pro twice
+                # is a no-op. First-time only side effects are gated below.
+                first_time = not user.is_pro
+                if customer_id:
+                    user.stripe_customer_id = customer_id
+                user.plan_status = PlanStatus.pro.value
+                db.commit()
+                logger.info(
+                    "Checkout completed (event %s, session %s, customer %s): %s -> pro%s",
+                    event_id, session_id, customer_id, user.email,
+                    "" if first_time else " (already pro — retry, no-op)",
+                )
+
+                if first_time:
+                    # Server-side Purchase for Meta, AFTER plan-sync so
+                    # measurement can never get in the way of entitlement.
+                    # Deduplicated against the browser pixel by event_id = the
+                    # Checkout Session id; value in currency units, not cents.
+                    # Never fails the webhook: send_event swallows its errors.
+                    amount = obj.get("amount_total")
+                    value = round(amount / 100, 2) if isinstance(amount, (int, float)) else 49.00
+                    currency = (obj.get("currency") or "usd").upper()
+                    meta_capi.send_event(
+                        "Purchase",
+                        session_id or f"stripe-cus-{customer_id}",
+                        email=user.email,
+                        fbp=user.meta_fbp,
+                        fbc=user.meta_fbc,
+                        event_source_url=f"{settings.site_base_url}/pricing",
+                        custom_data={"value": value, "currency": currency, **meta_capi.CONTENT},
+                    )
+            else:
+                logger.warning(
+                    "checkout.session.completed %s (session %s) without email or known customer",
+                    event_id, session_id,
+                )
         else:
-            logger.warning("checkout.session.completed without email or known customer")
+            logger.info(
+                "Ignoring checkout.session.completed %s (session %s): mode=%s payment_status=%s",
+                event_id, session_id, obj.get("mode"), obj.get("payment_status"),
+            )
 
     elif event_type.startswith("customer.subscription."):
         customer_id = obj.get("customer")
@@ -192,10 +216,17 @@ async def meta_browser_event(request: Request, db: Session = Depends(get_db)) ->
 
 
 def _find_user(
-    db: Session, customer_id: str | None, email: str | None
+    db: Session,
+    customer_id: str | None,
+    email: str | None,
+    client_reference_id: str | None = None,
 ) -> models.User | None:
     user = None
-    if customer_id:
+    # client_reference_id carries our user id when a checkout sets it; Payment
+    # Link sessions leave it null, so it is never required.
+    if client_reference_id and str(client_reference_id).isdigit():
+        user = db.get(models.User, int(client_reference_id))
+    if user is None and customer_id:
         user = db.scalar(
             select(models.User).where(models.User.stripe_customer_id == customer_id)
         )
