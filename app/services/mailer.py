@@ -113,9 +113,10 @@ def founding_welcome_email() -> tuple[str, str, str]:
         "save@myroomwatch.com from this email address, and we'll start "
         "watching it before your free-cancellation deadline.\n\n"
         "Open your dashboard: https://www.myroomwatch.com/dashboard\n\n"
-        "Manage or cancel anytime by emailing hello@myroomwatch.com. Changed "
-        "your mind? The 30-day money-back guarantee applies — email "
-        "hello@myroomwatch.com within 30 days of payment for a full refund.\n\n"
+        "Cancel anytime by emailing hello@myroomwatch.com — you keep access "
+        "until the end of your paid year. Changed your mind? The 30-day "
+        "money-back guarantee applies — email hello@myroomwatch.com within "
+        "30 days of payment for a full refund.\n\n"
         "MyRoomWatch · SIA ONEZERO, Latvia, EU · hello@myroomwatch.com"
     )
     html = """<!DOCTYPE html>
@@ -144,9 +145,10 @@ def founding_welcome_email() -> tuple[str, str, str]:
           deadline.
         </td></tr>
         <tr><td style="font-size:13px;line-height:1.6;color:#6B7A8A;">
-          Manage or cancel anytime by emailing hello@myroomwatch.com. Changed
-          your mind? The 30-day money-back guarantee applies — email
-          hello@myroomwatch.com within 30 days of payment for a full refund.
+          Cancel anytime by emailing hello@myroomwatch.com — you keep access
+          until the end of your paid year. Changed your mind? The 30-day
+          money-back guarantee applies — email hello@myroomwatch.com within
+          30 days of payment for a full refund.
         </td></tr>
       </table>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;padding:16px 8px;">
