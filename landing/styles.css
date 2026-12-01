@@ -618,3 +618,9 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:
   .hdr-cta{gap:10px}
   .btn-sm{padding:0 13px}
 }
+
+/* Keep in-page anchors clear of the sticky header (~64px bar + 1px border).
+   scroll-padding on the root covers every in-page anchor, #start included;
+   a scroll-margin on #start as well would STACK with it in scrollIntoView
+   and land the section 144px down, so the margin is deliberately omitted. */
+html{scroll-padding-top:72px}

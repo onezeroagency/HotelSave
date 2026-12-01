@@ -247,6 +247,67 @@
     if (start) new IntersectionObserver(function (e) { formIn = e[0].isIntersecting; upd(); }).observe(start);
   }
 
+  /* 8b. "Start saving" must always land on #start and focus the email field */
+  function mrwGoToStart(e) {
+    var start = $("start");
+    var email = $("signup-email");
+    var form = $("signup-form");
+    if (!start) return;
+    if (e) e.preventDefault();
+
+    /* Defensive: close a mobile nav if one is ever added. */
+    var toggle = document.querySelector("[aria-controls][aria-expanded='true']");
+    var nav = document.querySelector("nav.nav.open, nav.nav.is-open, nav[aria-expanded='true']");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    if (nav) nav.classList.remove("open", "is-open");
+
+    if (location.hash !== "#start") {
+      if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#start");
+      else location.hash = "start";
+    }
+
+    start.scrollIntoView({
+      block: "start",
+      behavior: reduce ? "auto" : "smooth"
+    });
+
+    function focusEmail() {
+      if (!email) return;
+      if (form && form.hidden) return; /* already signed up, #signup-done is showing */
+      email.focus({ preventScroll: true });
+    }
+    /* Lazy images below can grow the page mid-scroll, leaving the smooth
+       scroll's precomputed destination short — re-align once it settles. */
+    function settle() {
+      var r = start.getBoundingClientRect();
+      if (Math.abs(r.top - 72) > 8) start.scrollIntoView({ block: "start", behavior: "auto" });
+      focusEmail();
+    }
+    if (reduce) {
+      settle();
+    } else if ("onscrollend" in window) {
+      var done = false;
+      var once = function () {
+        if (done) return;
+        done = true;
+        window.removeEventListener("scrollend", once);
+        settle();
+      };
+      window.addEventListener("scrollend", once);
+      setTimeout(once, 1500); /* fallback if scrollend never fires */
+    } else {
+      setTimeout(settle, 700);
+    }
+  }
+
+  document.querySelectorAll('a[href="#start"]').forEach(function (a) {
+    a.addEventListener("click", mrwGoToStart);
+  });
+
+  if (location.hash === "#start") {
+    requestAnimationFrame(function () { mrwGoToStart(null); });
+  }
+
   /* 9. HorizonX-style helpers shared with the inline signup script */
   var toastBox = null;
   window.mrwPlayCheck = function (el) {
