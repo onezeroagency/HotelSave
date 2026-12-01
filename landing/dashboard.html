@@ -6,36 +6,110 @@
 <title>Your bookings — MyRoomWatch</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="site.css">
+
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '955713480660923');
+fbq('track', 'PageView');
+// Shared tracker: mrwFb(name, params, eventId) — eventId pairs the browser
+// event with its Conversions API twin for deduplication.
+window.mrwFb = function (name, params, eventId) {
+  try { fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
+};
+// Server-side companion: posts the event to our API so the Conversions API
+// receives the same event_id (plus _fbp/_fbc, and the email when known).
+// text/plain keeps sendBeacon preflight-free; the API parses the body as JSON.
+window.mrwFbBeacon = function (eventName, eventId, email) {
+  try {
+    var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
+    var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
+    var body = JSON.stringify({
+      event_name: eventName,
+      event_id: eventId,
+      event_source_url: location.href.split("#")[0],
+      fbp: fbp ? decodeURIComponent(fbp[1]) : null,
+      fbc: fbc ? decodeURIComponent(fbc[1]) : null,
+      email: email || null
+    });
+    var url = "https://api.myroomwatch.com/billing/meta/event";
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
+    } else {
+      fetch(url, { method: "POST", body: body, keepalive: true });
+    }
+  } catch (e) {}
+};
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
+<!-- End Meta Pixel -->
 </head>
-<body>
+<body class="dash-body">
 
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="/"><span class="logo-mark"></span>MyRoomWatch</a>
     <nav class="nav">
       <a href="/#how">How it works</a>
+      <a href="/pricing" id="upgrade" hidden>Upgrade</a>
+      <button class="btn btn-ghost" type="button" id="refresh" hidden>Refresh</button>
       <a class="btn btn-dark" href="#" id="signout" hidden>Sign out</a>
     </nav>
+    <div class="header-cta">
+      <button class="btn btn-ghost" type="button" id="refresh-m" hidden>Refresh</button>
+      <a class="btn btn-dark" href="#" id="signout-m" hidden>Sign out</a>
+    </div>
   </div>
 </header>
 
+<div class="dash-bg" aria-hidden="true"></div>
+
 <main class="wrap dash">
 
-  <!-- Signed out: sign-in form -->
-  <section id="signin-panel" class="signin-panel" hidden>
+  <!-- Signed out: sign-in card, vertically centred -->
+  <div id="signin-wrap" class="signin-wrap" hidden>
+  <section id="signin-panel" class="signin-panel">
+    <span class="panel-mark" aria-hidden="true"></span>
     <h1>Sign in</h1>
-    <p class="body">Your monitored bookings and everything we've saved you.</p>
-    <form id="signin-form" class="signin-form" novalidate>
+    <p class="body">Your monitored bookings, deadlines and checks — in one place.</p>
+
+    <!-- Default: passwordless. We email a single-use sign-in link. -->
+    <form id="magic-form" class="signin-form" novalidate>
+      <input type="email" id="magic-email" required autocomplete="email"
+             placeholder="you@example.com" aria-label="Email address">
+      <button class="btn btn-primary btn-block" type="submit" id="magic-submit">Send sign-in link</button>
+    </form>
+
+    <!-- Password path for accounts that have one -->
+    <form id="signin-form" class="signin-form" novalidate hidden>
       <input type="email" id="signin-email" required autocomplete="email"
              placeholder="you@example.com" aria-label="Email address">
       <input type="password" id="signin-password" required autocomplete="current-password"
              placeholder="Password" aria-label="Password">
       <button class="btn btn-primary btn-block" type="submit" id="signin-submit">Sign in</button>
     </form>
+
     <p class="form-status dark" id="signin-status" role="status" aria-live="polite" hidden></p>
-    <p class="form-fine dark">No account yet? <a href="/#start">Create one</a>.
-       Forgot your password? <a href="/reset.html">Reset it</a>.</p>
+    <p class="form-fine dark"><a href="#" id="auth-toggle">Sign in with password instead</a></p>
+    <p class="form-fine dark" id="pw-extras" hidden>Forgot your password? <a href="/reset">Reset it</a>.</p>
+    <p class="form-fine dark">No account yet? <a href="/#start">Create one</a>.</p>
+  </section>
+  </div>
+
+  <!-- Loading: skeleton so sign-in never flashes a blank page -->
+  <section id="dash-loading" hidden aria-label="Loading your bookings" aria-busy="true">
+    <div class="skel skel-head"></div>
+    <div class="skel-row">
+      <div class="skel skel-kpi"></div><div class="skel skel-kpi"></div><div class="skel skel-kpi"></div>
+    </div>
+    <div class="skel skel-card"></div>
+    <div class="skel skel-card"></div>
   </section>
 
   <!-- Signed in: the bookings -->
@@ -43,17 +117,32 @@
     <div class="dash-head">
       <div>
         <h1>Your bookings</h1>
-        <p class="body" id="dash-sub">Forward a confirmation to
-          <a href="mailto:save@myroomwatch.com">save@myroomwatch.com</a> to add one.</p>
+        <p class="body" id="dash-sub">Forward a confirmation to start a watch — it takes one email.</p>
+        <p class="me-line" id="me-line" hidden>Signed in as <b id="me-email"></b></p>
       </div>
-      <div class="totals">
-        <div class="total"><b class="num green" id="total-saved">—</b><span>worth a look</span></div>
-        <div class="total"><b class="num" id="total-watching">—</b><span>being watched</span></div>
-        <div class="total"><b class="num" id="total-checks">—</b><span>price checks run</span></div>
+      <button class="copy-pill" type="button" id="copy-head" data-copy="save@myroomwatch.com">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <span>save@myroomwatch.com</span>
+      </button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi" id="kpi-saved">
+        <span class="kpi-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <b class="num" id="total-saved">—</b><span class="kpi-l">worth a look</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+        <b class="num" id="total-watching">—</b><span class="kpi-l">being watched</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 13 4-4 4 4 5-6 5 5"/><path d="M3 21h18"/></svg></span>
+        <b class="num" id="total-checks">—</b><span class="kpi-l">price checks run</span>
       </div>
     </div>
 
-    <p class="form-status dark" id="dash-status" role="status" aria-live="polite" hidden></p>
+    <p class="dash-status" id="dash-status" role="status" aria-live="polite" hidden></p>
+    <div class="filters" id="filters" hidden role="group" aria-label="Filter bookings"></div>
     <div id="jobs"></div>
   </section>
 </main>
@@ -61,47 +150,180 @@
 <footer class="site-footer">
   <div class="wrap">
     <a class="logo" href="/"><span class="logo-mark"></span>MyRoomWatch</a>
-    <p>© 2026 MyRoomWatch · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
-       · <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a></p>
+    <div class="fcol">
+      <ul class="footer-guides">
+        <li><a href="/hotel-price-drop-tracker">Hotel price drop tracker</a></li>
+        <li><a href="/booking-com-price-drop">Booking.com price drop</a></li>
+        <li><a href="/expedia-price-drop">Expedia price drop</a></li>
+        <li><a href="/free-cancellation-hotel-rebooking">Free-cancellation rebooking</a></li>
+      </ul>
+      <p>© 2026 MyRoomWatch · SIA ONEZERO, Latvia, EU · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a><br>
+         We read the booking you forward and email you back. You always rebook yourself.</p>
+    </div>
   </div>
 </footer>
 
+<script src="ui.js"></script>
 <script>
 (function () {
   var API = "https://api.myroomwatch.com";
   var KEY = "mrw_token";
+  var FWD = "save@myroomwatch.com";
 
-  var signinPanel = document.getElementById("signin-panel");
+  var signinWrap = document.getElementById("signin-wrap");
   var dashPanel = document.getElementById("dash-panel");
+  var loadingEl = document.getElementById("dash-loading");
   var signinForm = document.getElementById("signin-form");
+  var magicForm = document.getElementById("magic-form");
   var signinStatus = document.getElementById("signin-status");
   var dashStatus = document.getElementById("dash-status");
-  var signoutBtn = document.getElementById("signout");
   var jobsEl = document.getElementById("jobs");
+  var filtersEl = document.getElementById("filters");
 
   function token() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function setToken(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} }
 
+  // A magic-link verify lands here with the session token in the fragment
+  // (never the query string, so it stays out of logs). Store it and scrub
+  // the URL before anything else runs.
+  var magicNote = null;
+  var upgradedNote = false;
+  var purchaseSession = null; // Stripe session_id, read before the URL is scrubbed
+  var newAccount = false; // first sign-in of a just-created account (magic link)
+  (function () {
+    var hash = location.hash || "";
+    var m = hash.match(/token=([^&]+)/);
+    if (m) {
+      setToken(decodeURIComponent(m[1]));
+      // &new=1 rides in the fragment beside the token: this link's request
+      // created the account, so the one-time registration event may fire.
+      newAccount = /(?:^|[#&])new=1(?:&|$)/.test(hash);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    var params = new URLSearchParams(location.search);
+    if (params.get("magic") === "invalid") {
+      magicNote = "That sign-in link is invalid or has expired — request a fresh one below.";
+      history.replaceState(null, "", location.pathname);
+    }
+    // Stripe checkout lands back here with ?upgraded=1&session_id=cs_... —
+    // capture both for the toast and the Purchase event, then scrub the URL
+    // so a reload doesn't repeat either.
+    if (params.get("upgraded") === "1") {
+      upgradedNote = true;
+      purchaseSession = params.get("session_id") || null;
+      history.replaceState(null, "", location.pathname);
+    }
+  })();
+
+  // Every dynamic string from the API is escaped before it touches innerHTML.
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  // Links from the API render only when they are plain http(s).
+  function safeUrl(u) {
+    if (!u) return null;
+    try {
+      var p = new URL(u, location.origin);
+      return (p.protocol === "http:" || p.protocol === "https:") ? u : null;
+    } catch (e) { return null; }
+  }
+
+  // Signed-in account info from /auth/me. Paying plans ("pro", or its legacy
+  // spelling "active") hide the Upgrade upsell.
+  var meEmail = null;
+  var mePlan = null;
+  function isProPlan() { return mePlan === "pro" || mePlan === "active"; }
+  function pricingHref() {
+    return "/pricing" + (meEmail ? "?email=" + encodeURIComponent(meEmail) : "");
+  }
+  function paintMe() {
+    var up = document.getElementById("upgrade");
+    if (up) {
+      up.href = pricingHref();
+      if (isProPlan()) up.hidden = true;
+    }
+    if (meEmail) {
+      document.getElementById("me-email").textContent = meEmail;
+      document.getElementById("me-line").hidden = false;
+      // The empty-state onboarding names this address — refresh it if shown.
+      if (!allJobs.length && !dashPanel.hidden) render(allJobs);
+    }
+  }
+  function loadMe() {
+    if (meEmail) { paintMe(); return; }
+    fetch(API + "/auth/me", { headers: { Authorization: "Bearer " + token() } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (u) {
+        if (u && u.email) { meEmail = u.email; mePlan = u.plan_status || null; paintMe(); }
+        fireRegistration();
+      })
+      .catch(function () { fireRegistration(); });
+  }
+
+  function setChrome(signedIn) {
+    ["refresh", "refresh-m", "signout", "signout-m", "upgrade"].forEach(function (id) {
+      var el = document.getElementById(id);
+      // The Upgrade upsell also stays hidden for paying plans, whichever of
+      // /auth/me and /jobs resolves last.
+      if (el) el.hidden = !signedIn || (id === "upgrade" && isProPlan());
+    });
+    if (!signedIn) document.getElementById("me-line").hidden = true;
+  }
   function showSignin(msg) {
-    signinPanel.hidden = false; dashPanel.hidden = true; signoutBtn.hidden = true;
-    if (msg) { signinStatus.textContent = msg; signinStatus.hidden = false; }
+    signinWrap.hidden = false; dashPanel.hidden = true; loadingEl.hidden = true;
+    setChrome(false);
+    if (msg) { signinStatus.classList.remove("ok"); signinStatus.textContent = msg; signinStatus.hidden = false; }
+  }
+  function showLoading() {
+    signinWrap.hidden = true; dashPanel.hidden = true; loadingEl.hidden = false;
   }
   function showDash() {
-    signinPanel.hidden = true; dashPanel.hidden = false; signoutBtn.hidden = false;
+    signinWrap.hidden = true;
+    setChrome(true);
+    // Skeleton -> content is a crossfade (exit 160ms, enter 220ms), not a
+    // cut. Under reduced motion, or when the panel is already up, it's instant.
+    var wasLoading = !loadingEl.hidden;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (wasLoading && dashPanel.hidden && !reduce) {
+      loadingEl.classList.add("off");
+      setTimeout(function () {
+        loadingEl.hidden = true; loadingEl.classList.remove("off");
+        dashPanel.hidden = false;
+        dashPanel.classList.add("enter");
+        setTimeout(function () { dashPanel.classList.remove("enter"); }, 260);
+      }, 170);
+    } else {
+      loadingEl.hidden = true;
+      dashPanel.hidden = false;
+    }
   }
 
   function money(amount, currency) {
     if (amount === null || amount === undefined) return "—";
     var n = Number(amount);
     if (isNaN(n)) return "—";
-    return (currency ? currency + " " : "") + n.toFixed(2);
+    return (currency ? esc(currency) + " " : "") + n.toFixed(2);
   }
 
   function fmtDate(iso) {
     if (!iso) return "—";
     var d = new Date(iso);
-    if (isNaN(d)) return iso;
+    if (isNaN(d)) return esc(iso);
     return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  // Days left to cancel free, computed client-side from the stored deadline.
+  function countdown(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var days = Math.ceil((d.getTime() - Date.now()) / 86400000);
+    if (days < 0) return '<span class="cd-pill passed">Deadline passed</span>';
+    if (days === 0) return '<span class="cd-pill warn">Last day to cancel free</span>';
+    var label = days + (days === 1 ? " day" : " days") + " left to cancel free";
+    return '<span class="cd-pill' + (days <= 3 ? " warn" : "") + '">' + label + "</span>";
   }
 
   // A job's state in plain language — the status enum is an implementation detail.
@@ -114,16 +336,223 @@
     expired:       { label: "Finished",        cls: "muted" },
     cancelled:     { label: "Cancelled",       cls: "muted" }
   };
+  // Filter groups for the toolbar.
+  var GROUPS = {
+    watching: ["active", "drop_found", "deadline_soon"],
+    input: ["pending_hotel", "pending_info"],
+    finished: ["expired", "cancelled"]
+  };
+
+  function copyButton(id, label) {
+    return '<button class="btn btn-primary btn-copy-lg" type="button" id="' + id + '" data-copy="' + FWD + '">' + label + "</button>";
+  }
+
+  // Inline banner (HorizonX port): the wrap animates open after insertion
+  // (MRW.openBanners), collapsing-grid style. Variants: info/success/warning/error.
+  function banner(variant, html) {
+    return '<div class="banner-wrap"><div><div class="banner ' + variant + '"><span>' + html + "</span></div></div></div>";
+  }
+
+  function wireCopy(root) {
+    (root || document).querySelectorAll("[data-copy]").forEach(function (btn) {
+      if (btn._wired) return; btn._wired = true;
+      btn.addEventListener("click", function () {
+        var original = btn.innerHTML;
+        function flash(html) { btn.innerHTML = html; setTimeout(function () { btn.innerHTML = original; }, 2000); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(btn.getAttribute("data-copy")).then(
+            function () {
+              if (window.MRW) {
+                flash('<span class="hx-check play">' + MRW.checkSVG(16) + "</span>Copied");
+                MRW.toast("Email address copied", { desc: FWD, variant: "success", timeout: 3500 });
+              } else { flash("Copied ✓"); }
+            }, function () { flash(FWD); });
+        } else { flash(FWD); }
+      });
+    });
+  }
+
+  // One booking-card renderer, shared by the real list and the labelled
+  // example preview, so the empty state can never drift from the real thing.
+  function jobCard(j, opts) {
+    opts = opts || {};
+    var st = STATE[j.status] || { label: esc(j.status), cls: "muted" };
+    // Jobs alerted before the rebook-link rule existed are still stored as
+    // drop_found; showing that chip next to "nothing you can book" would
+    // contradict itself. The link is the source of truth either way.
+    var bestUrl = safeUrl(j.current_best_url);
+    if (j.status === "drop_found" && !bestUrl) st = STATE.active;
+    var accent = st.cls === "ok" || st.cls === "win" ? "ok" : (st.cls === "warn" ? "warn" : "muted");
+    var best = j.current_best_price !== null && j.current_best_price !== undefined
+      ? Number(j.current_best_price) : null;
+    var orig = Number(j.original_price);
+    var diff = best !== null ? orig - best : null;
+    // A lower number we can't hand the user a way to book is not a win, and
+    // telling them to "book the new rate first" when there is no new rate to
+    // book is the worst thing this page can do. Only claim a saving when
+    // there's a link behind it.
+    var canRebook = !!bestUrl;
+    var showWin = diff !== null && diff > 0 && canRebook;
+    var unreachable = diff !== null && diff > 0 && !canRebook;
+    var checkUrl = safeUrl(j.check_url);
+    var pills = [];
+    if (j.city) pills.push(esc(j.city));
+    pills.push(fmtDate(j.check_in) + " → " + fmtDate(j.check_out));
+    if (j.board_type) pills.push(esc(j.board_type));
+    if (j.adults) pills.push(j.adults + " guest" + (j.adults > 1 ? "s" : ""));
+    var ratesCell = opts.sample
+      ? '<div><span>Today\'s rate</span><b class="num">Watching daily</b></div>'
+      : (showWin
+        ? '<div><span>Same room, now</span><b class="num green">' + money(j.current_best_price, j.currency) + "</b></div>"
+        // Only ever print a second price when it's one the user can actually
+        // book. An unreachable figure next to "You paid" reads as a saving
+        // on offer — the exact false promise the rest of this page avoids.
+        : '<div><span>Today\'s rate</span><b class="num">' + (unreachable ? "Lower rates seen" : "No change yet") + "</b></div>");
+    return '' +
+      '<article class="job job--' + accent + '">' +
+        (opts.sample ? '<p class="example-badge">Example preview</p>' : "") +
+        '<div class="job-head">' +
+          '<div>' +
+            '<h3>' + esc(j.hotel_name_raw || "Your booking") + "</h3>" +
+            '<p class="meta-pills">' + pills.map(function (p) { return "<span>" + p + "</span>"; }).join("") + "</p>" +
+          "</div>" +
+          '<div class="job-badges"><span class="chip ' + st.cls + '">' + st.label + "</span>" +
+          countdown(j.cancellation_deadline) + "</div>" +
+        "</div>" +
+        '<div class="job-grid">' +
+          '<div><span>You paid</span><b class="num">' + money(orig, j.currency) + "</b></div>" +
+          ratesCell +
+          '<div><span>Cancel free until</span><b class="num">' + fmtDate(j.cancellation_deadline) + "</b></div>" +
+          '<div><span>Checks run</span><b class="num">' + (j.check_count || 0) + "</b></div>" +
+        "</div>" +
+        (j.status === "pending_hotel"
+          ? banner("warning", "<strong>We couldn't pin down which hotel this is.</strong> Reply to our email and we'll set it straight.")
+          : "") +
+        (j.status === "pending_info"
+          ? banner("warning", "<strong>We still need your free-cancellation date</strong> before we can watch this one.")
+          : "") +
+        (j.status === "deadline_soon" && !opts.sample
+          ? banner("warning", "<strong>Your free-cancellation deadline is close.</strong> Keeping the booking? You're all set. If not, decide while you can still cancel free.")
+          : "") +
+        (showWin
+          ? banner("success", "<strong>" + money(diff, j.currency) + " cheaper</strong> right now. " +
+            "Book the new rate first, confirm it, then cancel the original — never the other way round.") +
+            '<a class="btn btn-primary btn-block job-cta" href="' + esc(bestUrl) +
+            '" target="_blank" rel="noopener">Rebook at the lower rate →</a>'
+          : "") +
+        (unreachable
+          ? banner("info", "We've seen <strong>lower rates for your dates</strong> than the one you booked. " +
+            "Prices differ between booking sites, so we won't quote you a figure we can't " +
+            "guarantee — but while you can still cancel free, it's worth a look.") +
+            (checkUrl
+              ? '<a class="btn btn-primary btn-block job-cta" href="' + esc(checkUrl) +
+                '" target="_blank" rel="noopener">Check today\'s price →</a>'
+              : "")
+          : "") +
+      "</article>";
+  }
+
+  // The example card in the empty state uses clearly future, clearly sample
+  // values — same renderer, labelled, never presented as real data.
+  function sampleJob() {
+    var inD = new Date(Date.now() + 24 * 86400000);
+    var outD = new Date(Date.now() + 27 * 86400000);
+    var dl = new Date(Date.now() + 19 * 86400000);
+    return {
+      hotel_name_raw: "Hotel Artemide", city: "Rome",
+      check_in: inD.toISOString(), check_out: outD.toISOString(),
+      board_type: "Breakfast", adults: 2,
+      original_price: 486, currency: "USD", status: "active",
+      cancellation_deadline: dl.toISOString(), check_count: 12,
+      current_best_price: null, current_best_url: null, check_url: null
+    };
+  }
+
+  function emptyState() {
+    return '' +
+      '<div class="empty-grid">' +
+        '<div class="start-card">' +
+          "<h3>Start watching your first booking</h3>" +
+          '<p class="start-sub">Forward any free-cancellation hotel confirmation from ' + (meEmail ? "<b>" + esc(meEmail) + "</b>" : "the email you signed up with") + ".</p>" +
+          '<div class="fwd-box"><code>' + FWD + "</code>" +
+            '<div class="fwd-actions">' + copyButton("copy-empty", "Copy email") +
+            '<a class="btn btn-ghost" href="mailto:' + FWD + '">Open mail app</a></div>' +
+          "</div>" +
+          '<ol class="steps-mini">' +
+            "<li><b>Forward your confirmation</b><span>Send any free-cancellation hotel email from the address you signed up with.</span></li>" +
+            "<li><b>We lock in your details</b><span>Within minutes we parse your dates, room, and free-cancellation deadline.</span></li>" +
+            "<li><b>Daily checks + 48h alert</b><span>We monitor rates daily and email you about 48 hours before your free-cancellation deadline.</span></li>" +
+          "</ol>" +
+          '<p class="works-with">Works with <span>Booking.com</span><span>Expedia</span><span>Hotels.com</span><span>Agoda</span><span>Direct hotel emails</span></p>' +
+        "</div>" +
+        '<div class="preview-card">' +
+          jobCard(sampleJob(), { sample: true }) +
+          '<p class="preview-cap">Sample layout — forward a confirmation to replace this with your real stay.</p>' +
+          '<div class="know-card"><p class="know-t">Good to know</p><ul class="know">' +
+            "<li>Works with any currency.</li>" +
+            "<li>Forward from the email you signed up with.</li>" +
+            (isProPlan()
+              ? "<li>Your Founding plan watches unlimited bookings.</li>"
+              : '<li>Free plan watches 1 active booking — <a href="' + pricingHref() + '">upgrade anytime</a> for unlimited.</li>') +
+          "</ul></div>" +
+        "</div>" +
+      "</div>";
+  }
+
+  var allJobs = [];
+  var activeFilter = "all";
+
+  function renderFilters(jobs) {
+    var counts = { all: jobs.length, watching: 0, input: 0, finished: 0 };
+    jobs.forEach(function (j) {
+      if (GROUPS.watching.indexOf(j.status) >= 0) counts.watching++;
+      else if (GROUPS.input.indexOf(j.status) >= 0) counts.input++;
+      else counts.finished++;
+    });
+    var groupsPresent = ["watching", "input", "finished"].filter(function (g) { return counts[g] > 0; });
+    if (jobs.length < 2 || groupsPresent.length < 2) { filtersEl.hidden = true; filtersEl.innerHTML = ""; return; }
+    var defs = [["all", "All"], ["watching", "Watching"], ["input", "Needs input"], ["finished", "Finished"]];
+    filtersEl.innerHTML = defs.filter(function (d) { return d[0] === "all" || counts[d[0]] > 0; })
+      .map(function (d) {
+        return '<button type="button" class="fbtn' + (activeFilter === d[0] ? " on" : "") +
+          '" data-f="' + d[0] + '" aria-pressed="' + (activeFilter === d[0]) + '">' + d[1] +
+          ' <b class="num">' + counts[d[0]] + "</b></button>";
+      }).join("");
+    filtersEl.hidden = false;
+    filtersEl.querySelectorAll(".fbtn").forEach(function (b) {
+      b.addEventListener("click", function () { activeFilter = b.getAttribute("data-f"); paint(); });
+    });
+  }
+
+  function paint() {
+    var jobs = allJobs;
+    if (activeFilter !== "all") jobs = allJobs.filter(function (j) {
+      var g = GROUPS.watching.indexOf(j.status) >= 0 ? "watching"
+        : GROUPS.input.indexOf(j.status) >= 0 ? "input" : "finished";
+      return g === activeFilter;
+    });
+    renderFilters(allJobs);
+    jobsEl.innerHTML = jobs.map(function (j) { return jobCard(j); }).join("") +
+      '<div class="add-banner"><p><b>Watching another trip?</b> Forward its confirmation to <code>' + FWD + "</code></p>" +
+      copyButton("copy-banner", "Copy email") + "</div>";
+    wireCopy(jobsEl);
+    if (window.MRW) MRW.openBanners(jobsEl);
+  }
 
   function render(jobs) {
+    allJobs = jobs;
+    // The empty state's forwarding card already carries the copy action; the
+    // header pill only earns its place once there are bookings above it.
+    var headPill = document.getElementById("copy-head");
+    if (headPill) headPill.hidden = !jobs.length;
     if (!jobs.length) {
-      jobsEl.innerHTML = '<div class="empty">' +
-        '<h3>No bookings yet</h3>' +
-        '<p>Forward a refundable hotel confirmation to <strong>save@myroomwatch.com</strong> ' +
-        'from this email address, and we\'ll start watching it within minutes.</p></div>';
-      document.getElementById("total-saved").textContent = "—";
+      jobsEl.innerHTML = emptyState();
+      filtersEl.hidden = true; filtersEl.innerHTML = "";
+      document.getElementById("total-saved").textContent = "0";
       document.getElementById("total-watching").textContent = "0";
       document.getElementById("total-checks").textContent = "0";
+      document.getElementById("kpi-saved").classList.remove("hot");
+      wireCopy(jobsEl);
       return;
     }
 
@@ -142,98 +571,97 @@
     document.getElementById("total-saved").textContent = String(attention);
     document.getElementById("total-watching").textContent = String(watching);
     document.getElementById("total-checks").textContent = String(checks);
-
-    jobsEl.innerHTML = jobs.map(function (j) {
-      var st = STATE[j.status] || { label: j.status, cls: "muted" };
-      // Jobs alerted before the rebook-link rule existed are still stored as
-      // drop_found; showing that chip next to "nothing you can book" would
-      // contradict itself. The link is the source of truth either way.
-      if (j.status === "drop_found" && !j.current_best_url) st = STATE.active;
-      var best = j.current_best_price !== null && j.current_best_price !== undefined
-        ? Number(j.current_best_price) : null;
-      var orig = Number(j.original_price);
-      var diff = best !== null ? orig - best : null;
-      // A lower number we can't hand the user a way to book is not a win, and
-      // telling them to "book the new rate first" when there is no new rate to
-      // book is the worst thing this page can do. Only claim a saving when
-      // there's a link behind it.
-      var canRebook = !!j.current_best_url;
-      var showWin = diff !== null && diff > 0 && canRebook;
-      var unreachable = diff !== null && diff > 0 && !canRebook;
-      return '' +
-        '<article class="job">' +
-          '<div class="job-head">' +
-            '<div>' +
-              '<h3>' + (j.hotel_name_raw || "Your booking") + '</h3>' +
-              '<p class="job-meta">' +
-                (j.city ? j.city + " · " : "") +
-                fmtDate(j.check_in) + " → " + fmtDate(j.check_out) +
-                (j.board_type ? " · " + j.board_type : "") +
-                (j.adults ? " · " + j.adults + " guest" + (j.adults > 1 ? "s" : "") : "") +
-              '</p>' +
-            '</div>' +
-            '<span class="chip ' + st.cls + '">' + st.label + '</span>' +
-          '</div>' +
-          '<div class="job-grid">' +
-            '<div><span>You paid</span><b class="num">' + money(orig, j.currency) + '</b></div>' +
-            // Only ever print a second price when it's one the user can actually
-            // book. An unreachable figure next to "You paid" reads as a saving
-            // on offer — the exact false promise the rest of this page avoids.
-            // Without a link, report what we know qualitatively instead.
-            (showWin
-              ? '<div><span>Same room, now</span><b class="num green">' +
-                money(j.current_best_price, j.currency) + '</b></div>'
-              : '<div><span>Rates for your dates</span><b class="num">' +
-                (unreachable ? "lower rates seen" : "no change yet") + '</b></div>') +
-            '<div><span>Cancel free until</span><b class="num">' + fmtDate(j.cancellation_deadline) + '</b></div>' +
-            '<div><span>Checks run</span><b class="num">' + (j.check_count || 0) + '</b></div>' +
-          '</div>' +
-          (j.status === "pending_hotel"
-            ? '<p class="job-note warn-note">We couldn\'t pin down which hotel this is. Reply to our email and we\'ll set it straight.</p>'
-            : "") +
-          (j.status === "pending_info"
-            ? '<p class="job-note warn-note">We still need your free-cancellation date before we can watch this one.</p>'
-            : "") +
-          (showWin
-            ? '<p class="job-note win-note"><strong>' + money(diff, j.currency) + ' cheaper</strong> right now. ' +
-              'Book the new rate first, confirm it, then cancel the original — never the other way round.</p>' +
-              '<a class="btn btn-primary btn-block job-cta" href="' + j.current_best_url +
-              '" target="_blank" rel="noopener">Rebook at the lower rate →</a>'
-            : "") +
-          (unreachable
-            ? '<p class="job-note">We\'ve seen <strong>lower rates for your dates</strong> than the one you booked. ' +
-              'Prices differ between booking sites, so we won\'t quote you a figure we can\'t ' +
-              'guarantee — but while you can still cancel free, it\'s worth a look.</p>' +
-              (j.check_url
-                ? '<a class="btn btn-primary btn-block job-cta" href="' + j.check_url +
-                  '" target="_blank" rel="noopener">Check today\'s price →</a>'
-                : "")
-            : "") +
-        '</article>';
-    }).join("");
+    document.getElementById("kpi-saved").classList.toggle("hot", attention > 0);
+    paint();
   }
 
-  function load() {
+  var loading = false;
+  function load(fromRefresh) {
+    if (loading) return; loading = true;
+    loadMe();
     dashStatus.hidden = true;
+    if (dashPanel.hidden) showLoading();
+    ["refresh", "refresh-m"].forEach(function (id) {
+      var b = document.getElementById(id); if (b) { b.disabled = true; b.textContent = "Refreshing…"; }
+    });
     fetch(API + "/jobs", { headers: { Authorization: "Bearer " + token() } })
       .then(function (r) {
         if (r.status === 401) { setToken(null); showSignin("Your session expired — please sign in again."); return null; }
         if (!r.ok) throw new Error("Could not load your bookings.");
         return r.json();
       })
-      .then(function (jobs) { if (jobs) { showDash(); render(jobs); } })
+      .then(function (jobs) {
+        if (jobs) {
+          showDash(); render(jobs);
+          if (fromRefresh && window.MRW) MRW.toast("Bookings refreshed", { variant: "success", timeout: 3000 });
+        }
+      })
       .catch(function (err) {
         // The error line lives inside the dash panel, so it has to be on screen
         // or a failed load leaves the page completely blank.
         showDash();
         // A network-level failure rejects with "Failed to fetch", which tells
         // the user nothing — say what actually happened.
-        dashStatus.textContent = err instanceof TypeError
+        var msg = err instanceof TypeError
           ? "We couldn't reach MyRoomWatch. Check your connection and refresh."
           : (err.message || "Something went wrong.");
+        dashStatus.textContent = msg;
         dashStatus.hidden = false;
+        if (window.MRW) MRW.toast("Couldn't load your bookings", { desc: msg, variant: "error", timeout: 6000 });
+      })
+      .finally(function () {
+        loading = false;
+        ["refresh", "refresh-m"].forEach(function (id) {
+          var b = document.getElementById(id); if (b) { b.disabled = false; b.textContent = "Refresh"; }
+        });
       });
   }
+
+  ["refresh", "refresh-m"].forEach(function (id) {
+    var b = document.getElementById(id); if (b) b.addEventListener("click", function () { load(true); });
+  });
+
+  // Passwordless sign-in: email in, link out.
+  magicForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var mail = document.getElementById("magic-email").value.trim();
+    var btn = document.getElementById("magic-submit");
+    signinStatus.hidden = true;
+    btn.disabled = true; btn.textContent = "Sending…";
+    fetch(API + "/auth/magic-link", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: mail })
+    }).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (r) {
+        if (!r.ok) {
+          var d = r.body && r.body.detail;
+          throw new Error(typeof d === "string" ? d : "Could not send the link. Please try again.");
+        }
+        signinStatus.classList.add("ok");
+        signinStatus.textContent = "Check your email — your sign-in link is on its way. It works once and expires in 15 minutes.";
+        signinStatus.hidden = false;
+      })
+      .catch(function (err) {
+        signinStatus.classList.remove("ok");
+        signinStatus.textContent = err.message || "Could not send the link.";
+        signinStatus.hidden = false;
+      })
+      .finally(function () { btn.disabled = false; btn.textContent = "Send sign-in link"; });
+  });
+
+  // Toggle between the magic-link default and the password form.
+  var toggle = document.getElementById("auth-toggle");
+  var pwExtras = document.getElementById("pw-extras");
+  toggle.addEventListener("click", function (e) {
+    e.preventDefault();
+    var pw = magicForm.hidden === false; // switching TO password?
+    magicForm.hidden = pw;
+    signinForm.hidden = !pw;
+    pwExtras.hidden = !pw;
+    signinStatus.hidden = true;
+    toggle.textContent = pw ? "Email me a sign-in link instead" : "Sign in with password instead";
+  });
 
   signinForm.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -259,11 +687,54 @@
       .finally(function () { btn.disabled = false; btn.textContent = "Sign in"; });
   });
 
-  signoutBtn.addEventListener("click", function (e) {
-    e.preventDefault(); setToken(null); showSignin("Signed out.");
+  function signoutHandler(e) {
+    e.preventDefault(); setToken(null); meEmail = null; mePlan = null; showSignin("Signed out.");
+  }
+  ["signout", "signout-m"].forEach(function (id) {
+    var el = document.getElementById(id); if (el) el.addEventListener("click", signoutHandler);
   });
 
-  if (token()) { load(); } else { showSignin(); }
+  // One-time Meta CompleteRegistration: only when this page load consumed a
+  // magic link whose request created the account (never repeat logins, never
+  // accounts the Stripe webhook created). Called once /auth/me has answered,
+  // so the Conversions API twin can carry the email.
+  function fireRegistration() {
+    if (!newAccount) return;
+    newAccount = false;
+    var id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "reg-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    if (window.mrwFb) mrwFb("CompleteRegistration", {}, id);
+    if (window.mrwFbBeacon) mrwFbBeacon("CompleteRegistration", id, meEmail);
+  }
+
+  wireCopy(document);
+  if (token()) { load(); } else { showSignin(magicNote); }
+  if (upgradedNote) {
+    if (window.MRW) {
+      MRW.toast("You're a Founding Member", {
+        desc: "Unlimited watches unlocked.", variant: "success", timeout: 8000
+      });
+    }
+    // Browser Purchase, deduplicated against the webhook's Conversions API
+    // event by eventID = the Stripe session id, and guarded in localStorage
+    // so back/forward navigation can't refire it. Without a session_id the
+    // toast still shows and the browser Purchase is skipped (the webhook's
+    // server event still records the sale).
+    if (purchaseSession) {
+      try {
+        var pk = "mrw_fb_purchase_" + purchaseSession;
+        if (!localStorage.getItem(pk)) {
+          if (window.mrwFb) mrwFb("Purchase", {
+            value: 49.00, currency: "USD",
+            content_ids: ["myroomwatch-founding"], content_type: "product",
+            content_name: "myroomwatch-founding"
+          }, purchaseSession);
+          localStorage.setItem(pk, "1");
+        }
+      } catch (e) {}
+    }
+  }
 })();
 </script>
 </body>

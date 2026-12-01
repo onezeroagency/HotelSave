@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Founding Member pricing — MyRoomWatch</title>
+<meta name="description" content="Founding Members who join in beta lock in $49/year (billed annually) while their subscription stays active — regular price after beta is $149/year. A free plan watches 1 booking.">
+<link rel="canonical" href="https://www.myroomwatch.com/pricing">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.myroomwatch.com/pricing">
+<meta property="og:site_name" content="MyRoomWatch">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Founding Member pricing — MyRoomWatch">
+<meta property="og:description" content="Lock in $49/year before beta ends — regular price after beta is $149/year.">
+<meta property="og:image" content="https://www.myroomwatch.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.myroomwatch.com/og.png">
+<meta name="theme-color" content="#0D2137">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="site.css">
+
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '955713480660923');
+fbq('track', 'PageView');
+// Shared tracker: mrwFb(name, params, eventId) — eventId pairs the browser
+// event with its Conversions API twin for deduplication.
+window.mrwFb = function (name, params, eventId) {
+  try { fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
+};
+// Server-side companion: posts the event to our API so the Conversions API
+// receives the same event_id (plus _fbp/_fbc, and the email when known).
+// text/plain keeps sendBeacon preflight-free; the API parses the body as JSON.
+window.mrwFbBeacon = function (eventName, eventId, email) {
+  try {
+    var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
+    var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
+    var body = JSON.stringify({
+      event_name: eventName,
+      event_id: eventId,
+      event_source_url: location.href.split("#")[0],
+      fbp: fbp ? decodeURIComponent(fbp[1]) : null,
+      fbc: fbc ? decodeURIComponent(fbc[1]) : null,
+      email: email || null
+    });
+    var url = "https://api.myroomwatch.com/billing/meta/event";
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
+    } else {
+      fetch(url, { method: "POST", body: body, keepalive: true });
+    }
+  } catch (e) {}
+};
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
+<!-- End Meta Pixel -->
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="logo-mark"></span>MyRoomWatch</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#faq">FAQ</a>
+      <a class="btn btn-ghost" href="/dashboard">Sign in</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn btn-dark" href="/#start">Start watching, free</a>
+      <details class="mnav">
+        <summary aria-label="Menu">Menu</summary>
+        <nav class="menu" aria-label="Mobile">
+          <a href="/#how">How it works</a>
+          <a href="/#faq">FAQ</a>
+          <a href="/dashboard">Sign in</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap pricing-hero">
+    <p class="pill">Founding Member pricing</p>
+    <h1>Lock in <span class="em">$49/year</span> before beta ends.</h1>
+    <p class="sub">Regular price after beta is $149/year. Join as a Founding Member now and save $100 every year for as long as your subscription stays active.</p>
+  </section>
+
+  <section class="section" id="plans">
+    <div class="wrap">
+      <h2 class="sr-only">Plans</h2>
+      <p class="value-strip success-note" id="success-note" hidden><strong>You're in.</strong> Check your email for the receipt. <a href="/dashboard">Open your dashboard</a>.</p>
+      <div class="plans plans-2">
+        <div class="plan plan-free">
+          <p class="plan-k">Try it out</p>
+          <h3 class="plan-h">Free — 1 booking</h3>
+          <p class="amount amount-free num">$0</p>
+          <p class="plan-sub">1 active booking at a time</p>
+          <ul class="plan-list">
+            <li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6.2 10.4 2.6 2.6 5-5.6"/></svg>Watch 1 active refundable booking</li>
+            <li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6.2 10.4 2.6 2.6 5-5.6"/></svg>Like-for-like checks — same hotel, room, dates, refundable</li>
+            <li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6.2 10.4 2.6 2.6 5-5.6"/></svg>Lower-rate alert &amp; ~48h cancellation heads-up</li>
+          </ul>
+          <ul class="plan-list plan-limits">
+            <li><svg class="xk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m7 7 6 6m0-6-6 6"/></svg>Only 1 trip watched at a time</li>
+            <li><svg class="xk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m7 7 6 6m0-6-6 6"/></svg>Doesn't lock in the $49/yr Founding rate ($149/yr after beta)</li>
+          </ul>
+          <div class="plan-foot">
+            <a class="btn btn-ghost btn-block" href="/#start">Try 1 booking free</a>
+            <p class="plan-fine">No card needed</p>
+          </div>
+        </div>
+        <div class="plan featured">
+          <p class="plan-badge">Founding Member · Save $100 every year</p>
+          <p class="price-row"><s class="price-was num" aria-label="Regular price after beta 149 dollars per year">$149</s><span class="amount amount-xl num">$49</span><span class="per">/year</span></p>
+          <p class="plan-reg">Just $4.08/month · Billed annually · Regular price after beta: $149/year</p>
+          <hr class="plan-hr">
+          <ul class="plan-list">
+            <li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6.2 10.4 2.6 2.6 5-5.6"/></svg><span><b>Unlimited bookings all year</b> — vacations, work trips &amp; family stays</span></li>
+            <li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6.2 10.4 2.6 2.6 5-5.6"/></svg><span><b>Lock in $49/year while active</b> — never pay the $149/yr post-beta rate</span></li>
+            <li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6.2 10.4 2.6 2.6 5-5.6"/></svg><span><b>Like-for-like rate monitoring</b> — same hotel, room, dates &amp; refundable terms</span></li>
+            <li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6.2 10.4 2.6 2.6 5-5.6"/></svg><span><b>Lower-rate email alerts</b> + ~48h free-cancellation deadline heads-up</span></li>
+            <li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6.2 10.4 2.6 2.6 5-5.6"/></svg><span><b>Cancel anytime</b> · watch-only, we never touch your reservation</span></li>
+          </ul>
+          <div class="plan-foot">
+            <p class="payback">One $50 hotel drop pays for your entire year.</p>
+            <a class="btn btn-founding btn-block" id="pro-cta" href="https://buy.stripe.com/dRm9AUfkK4jDeQHfU3bsc00">Lock in $49/year (Save $100)</a>
+            <p class="plan-fine">Annual plan · Cancel anytime · Watch-only, you keep control</p>
+          </div>
+        </div>
+      </div>
+      <div class="value-bar">
+        <p class="vb-k">Illustrative example</p>
+        <p class="vb-t">Travel 5 times a year? One $60 drop more than pays for your whole year. Catching drops on 3 of 5 trips at $60–$90 each puts $180–$270 back in your pocket — illustrative example, not an average or a promise; hotel prices may never drop.</p>
+      </div>
+      <ul class="trust-strip">
+        <li>Secure Stripe checkout</li>
+        <li>Cancel anytime</li>
+        <li>Watch-only, you keep control</li>
+      </ul>
+      <p class="pricing-fine">Watch-only: we monitor your refundable booking and email you — we never change, cancel or book anything in your name. Final terms are published in our <a href="/terms">Terms</a> before any payment is taken.</p>
+    </div>
+  </section>
+
+  <section class="section alt" id="reserve">
+    <div class="wrap">
+      <div class="reserve-card">
+        <h3>Prefer to start free?</h3>
+        <p class="body">Leave your email and we'll send your sign-in link. The free plan watches 1 active booking — you can lock in the $49/year Founding rate anytime before the beta ends.</p>
+        <form class="reserve-form" id="reserve-form" novalidate>
+          <label class="sr-only" for="reserve-email">Email address</label>
+          <input type="email" id="reserve-email" required autocomplete="email" placeholder="you@example.com">
+          <button class="btn btn-primary" type="submit" id="reserve-submit">Email me a sign-in link</button>
+        </form>
+        <p class="form-status" id="reserve-status" role="status" aria-live="polite" hidden></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="logo-mark"></span>MyRoomWatch</a>
+    <div class="fcol">
+      <ul class="footer-guides">
+        <li><a href="/hotel-price-drop-tracker">Hotel price drop tracker</a></li>
+        <li><a href="/booking-com-price-drop">Booking.com price drop</a></li>
+        <li><a href="/expedia-price-drop">Expedia price drop</a></li>
+        <li><a href="/free-cancellation-hotel-rebooking">Free-cancellation rebooking</a></li>
+      </ul>
+      <p>© 2026 MyRoomWatch · SIA ONEZERO, Latvia, EU · <a href="/pricing">Pricing</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/dashboard">Sign in</a> · <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a><br>
+         We read the booking you forward and email you back. You always rebook yourself.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var PRO_CHECKOUT_URL = "https://buy.stripe.com/dRm9AUfkK4jDeQHfU3bsc00"; // Stripe Payment Link
+  var API = "https://api.myroomwatch.com";
+
+  var params = new URLSearchParams(location.search);
+  var email = (params.get("email") || params.get("prefilled_email") || "").trim();
+  var input = document.getElementById("reserve-email");
+  if (email && input) input.value = email;
+
+  // Return from checkout
+  if (params.get("success") === "1") {
+    var ok = document.getElementById("success-note");
+    if (ok) ok.hidden = false;
+  }
+
+  var cta = document.getElementById("pro-cta");
+  if (PRO_CHECKOUT_URL) {
+    // Live checkout: point the CTA at Stripe, prefilling the email cleanly.
+    var url = PRO_CHECKOUT_URL;
+    if (email) {
+      url += (url.indexOf("?") === -1 ? "?" : "&") + "prefilled_email=" + encodeURIComponent(email);
+    }
+    if (cta) cta.href = url;
+  }
+  // Meta InitiateCheckout, paired with a Conversions API twin by event_id.
+  // Non-blocking: sendBeacon survives the navigation, so no preventDefault.
+  if (cta) cta.addEventListener("click", function () {
+    var id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "ic-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    if (window.mrwFb) mrwFb("InitiateCheckout", {
+      value: 49.00, currency: "USD",
+      content_ids: ["myroomwatch-founding"], content_type: "product",
+      content_name: "myroomwatch-founding"
+    }, id);
+    if (window.mrwFbBeacon) mrwFbBeacon("InitiateCheckout", id, email || null);
+  });
+
+  // Free-start fallback: nothing is charged here. The email gets a sign-in
+  // link; upgrading to the Founding rate happens via the Stripe CTA above.
+  var form = document.getElementById("reserve-form");
+  var status = document.getElementById("reserve-status");
+  var btn = document.getElementById("reserve-submit");
+  if (!form) return;
+  function show(msg, good) {
+    status.textContent = msg;
+    status.hidden = false;
+    status.classList.toggle("ok", !!good);
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var mail = (input.value || "").trim();
+    if (!mail || input.validity.typeMismatch) { show("Please enter a valid email address.", false); input.focus(); return; }
+    btn.disabled = true; btn.textContent = "Sending\u2026";
+    fetch(API + "/auth/magic-link", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: mail })
+    }).then(function (r) {
+      if (!r.ok) return r.json().then(function (b) {
+        var d = b && b.detail;
+        throw new Error(typeof d === "string" ? d : "Something went wrong. Please try again.");
+      });
+      show("Done \u2014 your sign-in link is on its way. Check your inbox.", true);
+      form.hidden = true;
+    }).catch(function (err) {
+      show(err.message || "Something went wrong. Please try again.", false);
+    }).finally(function () {
+      btn.disabled = false; btn.textContent = "Email me a sign-in link";
+    });
+  });
+})();
+</script>
+</body>
+</html>

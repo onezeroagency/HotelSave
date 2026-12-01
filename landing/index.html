@@ -1,30 +1,133 @@
 <!DOCTYPE html>
-<!-- MyRoomWatch landing v8 (rebooking). DO NOT SHIP until Nuitée confirms in writing that rebooking is allowed. -->
+<!-- MyRoomWatch landing v8. Watch-only. Optional same-room rebooking stays “coming soon” until Nuitée confirms in writing. -->
 <html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyRoomWatch: your hotel got cheaper. Keep the difference.</title>
-<meta name="description" content="We watch your refundable hotel booking and rebook the same room for less before free cancellation ends.">
+<meta name="description" content="We watch your refundable hotel booking and email you when the same room gets cheaper, before free cancellation ends. You rebook yourself.">
 <link rel="canonical" href="https://www.myroomwatch.com/">
 <meta name="theme-color" content="#07131F">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.myroomwatch.com/">
 <meta property="og:title" content="Your hotel got cheaper. Keep the difference.">
-<meta property="og:description" content="We watch your refundable hotel booking and rebook the same room for less before free cancellation ends.">
+<meta property="og:description" content="We watch your refundable hotel booking and email you when the same room gets cheaper, before free cancellation ends. You rebook yourself.">
 <meta property="og:image" content="https://www.myroomwatch.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your hotel got cheaper. Keep the difference.">
+<meta name="twitter:description" content="We watch your refundable hotel booking and email you when the same room gets cheaper, before free cancellation ends. You rebook yourself.">
 <meta name="twitter:image" content="https://www.myroomwatch.com/og.png">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/x-icon" sizes="48x48" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.className="js";</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.myroomwatch.com/#organization",
+      "name": "MyRoomWatch",
+      "legalName": "SIA ONEZERO",
+      "url": "https://www.myroomwatch.com/",
+      "email": "hello@myroomwatch.com",
+      "identifier": "41503079902",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Kolkasraga iela 3-15",
+        "addressLocality": "Riga",
+        "postalCode": "LV-1002",
+        "addressCountry": "LV"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "email": "hello@myroomwatch.com",
+        "contactType": "customer support",
+        "availableLanguage": ["English"]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.myroomwatch.com/#website",
+      "url": "https://www.myroomwatch.com/",
+      "name": "MyRoomWatch",
+      "description": "Forward your refundable hotel booking. MyRoomWatch keeps checking rates for your dates and emails you about 48 hours before your free-cancellation deadline.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://www.myroomwatch.com/#organization" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.myroomwatch.com/#app",
+      "name": "MyRoomWatch",
+      "url": "https://www.myroomwatch.com/",
+      "applicationCategory": "TravelApplication",
+      "operatingSystem": "Web",
+      "description": "MyRoomWatch watches a refundable hotel booking you already made. Forward your confirmation email, and about 48 hours before your free-cancellation deadline you receive an email saying whether lower public rates were seen for the same hotel and dates. You decide whether to cancel and rebook yourself. MyRoomWatch does not change, cancel, or book reservations. A free plan watches 1 active booking at a time.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "A free plan watches 1 active refundable booking at a time — no card required. Founding Members who join during the beta pay $49 per year (billed annually — the only plan) through Stripe checkout and keep that rate while their subscription stays active; the regular price after beta is $149 per year for Pro, covering every booking. Cancel anytime, effective at the end of the paid year."
+      },
+      "provider": { "@id": "https://www.myroomwatch.com/#organization" },
+      "publisher": { "@id": "https://www.myroomwatch.com/#organization" },
+      "isAccessibleForFree": true,
+      "inLanguage": "en"
+    }
+  ]
+}
+</script>
+
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '955713480660923');
+fbq('track', 'PageView');
+// Shared tracker: mrwFb(name, params, eventId) — eventId pairs the browser
+// event with its Conversions API twin for deduplication.
+window.mrwFb = function (name, params, eventId) {
+  try { fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
+};
+// Server-side companion: posts the event to our API so the Conversions API
+// receives the same event_id (plus _fbp/_fbc, and the email when known).
+// text/plain keeps sendBeacon preflight-free; the API parses the body as JSON.
+window.mrwFbBeacon = function (eventName, eventId, email) {
+  try {
+    var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
+    var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
+    var body = JSON.stringify({
+      event_name: eventName,
+      event_id: eventId,
+      event_source_url: location.href.split("#")[0],
+      fbp: fbp ? decodeURIComponent(fbp[1]) : null,
+      fbc: fbc ? decodeURIComponent(fbc[1]) : null,
+      email: email || null
+    });
+    var url = "https://api.myroomwatch.com/billing/meta/event";
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
+    } else {
+      fetch(url, { method: "POST", body: body, keepalive: true });
+    }
+  } catch (e) {}
+};
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
+<!-- End Meta Pixel -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="preview-flag" role="note">Preview · rebooking version · not live until our booking partner confirms</div>
 
 <header class="hdr">
   <div class="wrap hdr-in">
@@ -49,7 +152,7 @@
     <div class="hero-copy">
       <p class="eyebrow-pill"><span class="pulse" aria-hidden="true"></span>Free during beta</p>
       <h1 id="hero-h">Your hotel got cheaper. <span class="h1-accent">Keep the difference.</span></h1>
-      <p class="hero-sub">We watch your refundable booking and rebook the same room for less, before free cancellation ends.</p>
+      <p class="hero-sub">We watch your refundable booking and email you when the same room gets cheaper, before free cancellation ends. You rebook yourself.</p>
       <div class="hero-actions">
         <a class="btn btn-accent btn-lg" href="#start">Start saving</a>
         <a class="btn-text" href="#how">See how it works <span aria-hidden="true">↓</span></a>
@@ -119,8 +222,8 @@
     <p class="kicker reveal">How it works</p>
     <h2 id="how-h" class="reveal">Same hotel. Same dates. <span class="h-accent-deep">We watch the rate.</span></h2>
     <p class="caption reveal">Forward your refundable confirmation. We keep checking rates for your dates and email you about 48 hours before your free-cancellation deadline — whether we have seen lower rates, or not.</p>
-    <h3 class="steps-h reveal">Four steps. One tap from you.</h3>
-    <p class="caption reveal">Forward the confirmation. We watch the same refundable room. You confirm the cheaper booking, then cancel the original.</p>
+    <h3 class="steps-h reveal">Four steps. You rebook yourself.</h3>
+    <p class="caption reveal">Forward the confirmation. We watch the same refundable room and email you if the price drops. You rebook yourself, then cancel the original.</p>
     <div class="steps-rail reveal" aria-hidden="true"><i id="rail-fill"></i></div>
     <ol class="steps" id="steps">
       <li class="step reveal" data-step="0" tabindex="0">
@@ -134,9 +237,9 @@
         <p class="step-p">We keep checking that exact refundable room until your free-cancellation deadline.</p>
       </li>
       <li class="step reveal" data-step="2" tabindex="0">
-        <div class="step-viz viz-tap" aria-hidden="true"><span class="tap-btn">Rebook for less</span><span class="finger"></span><span class="viz-check"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></div>
-        <span class="step-n">3</span><h3>Tap to rebook cheaper</h3>
-        <p class="step-p">If a lower all-in rate appears, you confirm with one tap. The new stay is booked first.</p>
+        <div class="step-viz viz-tap" aria-hidden="true"><span class="tap-btn">Book the lower rate</span><span class="finger"></span><span class="viz-check"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></div>
+        <span class="step-n">3</span><h3>You rebook yourself</h3>
+        <p class="step-p">If a lower like-for-like rate appears, we email you. You book the new stay yourself, then cancel the original.</p>
       </li>
       <li class="step reveal" data-step="3" tabindex="0">
         <div class="step-viz viz-cancel" aria-hidden="true"><span class="new-ok"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>New booking confirmed</span><span class="old">Original booking<i class="strike"></i></span><span class="x">Cancel</span></div>
@@ -217,7 +320,7 @@
       <h2 id="calc-h">See what a price drop could save you</h2>
       <p class="caption">Illustrative maths, not a promise.</p>
     </div>
-    <form class="calc reveal" onsubmit="return false" aria-describedby="calc-note">
+    <form class="calc reveal" onsubmit="return false">
       <div class="calc-presets" id="calc-presets" role="group" aria-label="Quick examples">
         <button type="button" class="cp-btn" data-p="180" data-n="2">Weekend <b class="num">€360</b></button>
         <button type="button" class="cp-btn" data-p="130" data-n="5">City break <b class="num">€650</b></button>
@@ -238,7 +341,6 @@
         <p class="big num" id="o-keep">€45</p>
         <p class="calc-flag" id="o-flag">Worth rebooking</p>
       </div>
-      <p class="calc-note" id="calc-note">We only rebook when you'd keep at least €10 or 3%, whichever is more. <span class="confirm">[CONFIRM]</span></p>
     </form>
   </div>
 </section>
@@ -490,7 +592,6 @@
     </div>
     <div class="ftr-bar">
       <p>© 2026 MyRoomWatch · SIA ONEZERO, Latvia, EU</p>
-      <p>Rebookings are made through our booking partner. <span class="confirm">[LEGAL]</span></p>
     </div>
     <p class="ftr-disclaimer">City savings on this page are illustrative examples only — each card applies a 10% drop to a round example stay total (for example, 10% of a $600 stay is $60); not live quotes, not results from these cities, and not a promise your rate will fall. When a hotel rate does fall after booking, published studies have reported typical drops in a roughly 8–17% range, and one widely cited industry figure puts the average saving around $60 per reservation. We used 10% here so the arithmetic is transparent. Other public datasets have found a lower rate on roughly 40–57% of tracked reservations; many bookings never drop. Sources: Pruvo figures as reported by Frommer's; Rate Ranger's 2026 monitoring study of 232 bookings; a Hotelhops compilation of those and other datasets. Always confirm today's price and cancellation terms on the booking site. MyRoomWatch is not affiliated with, endorsed by, or a partner of Booking.com, Expedia, Hotels.com, Agoda, Marriott, Hilton, Hyatt, IHG, Accor, or any other company or hotel group named on this page; their names and logos identify the booking sources we work with and belong to their owners. We watch rates on refundable bookings you already made.</p>
   </div>
@@ -539,6 +640,15 @@
       if (!r.ok) throw new Error(firstError(r.body, "Something went wrong. Please try again."));
       form.hidden = true;
       done.hidden = false;
+      // Meta Lead: fires only on a successful magic-link send, paired with a
+      // CAPI twin by event id. The helpers are defined in the head snippet.
+      try {
+        var leadId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        if (window.mrwFb) mrwFb("Lead", {}, leadId);
+        if (window.mrwFbBeacon) mrwFbBeacon("Lead", leadId, mail);
+      } catch (fbErr) {}
       if (window.mrwPlayCheck) window.mrwPlayCheck(document.getElementById("signup-check"));
       if (window.mrwToast) window.mrwToast("Sign-in link sent", "Check your inbox — the link works once and expires in 15 minutes.");
     }).catch(function (err) {

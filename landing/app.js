@@ -248,7 +248,7 @@
   }
 
   /* 8b. "Start saving" must always land on #start and focus the email field */
-  function mrwGoToStart(e) {
+  function mrwGoToStart(e, instantScroll) {
     var start = $("start");
     var email = $("signup-email");
     var form = $("signup-form");
@@ -266,9 +266,12 @@
       else location.hash = "start";
     }
 
+    var instant = reduce || instantScroll === true;
+    /* "auto" would defer to the CSS scroll-behavior (smooth) — "instant" is
+       the only value that actually jumps. */
     start.scrollIntoView({
       block: "start",
-      behavior: reduce ? "auto" : "smooth"
+      behavior: instant ? "instant" : "smooth"
     });
 
     function focusEmail() {
@@ -280,10 +283,10 @@
        scroll's precomputed destination short — re-align once it settles. */
     function settle() {
       var r = start.getBoundingClientRect();
-      if (Math.abs(r.top - 72) > 8) start.scrollIntoView({ block: "start", behavior: "auto" });
+      if (Math.abs(r.top - 72) > 8) start.scrollIntoView({ block: "start", behavior: "instant" });
       focusEmail();
     }
-    if (reduce) {
+    if (instant) {
       settle();
     } else if ("onscrollend" in window) {
       var done = false;
@@ -304,9 +307,34 @@
     a.addEventListener("click", mrwGoToStart);
   });
 
-  if (location.hash === "#start") {
-    requestAnimationFrame(function () { mrwGoToStart(null); });
+  /* Direct loads and refreshes of /#start: correct the native hash scroll
+     (instant, then settle + focus) once layout is ready, and again on full
+     load and bfcache restore, so late fonts and images can't leave the
+     section tucked under the sticky header. */
+  var startLandingTimers = [];
+  function cancelStartLanding() {
+    startLandingTimers.forEach(clearTimeout);
+    startLandingTimers = [];
   }
+  /* The user taking over (scroll, touch, keys) cancels any pending re-snap. */
+  ["wheel", "touchstart", "keydown"].forEach(function (evn) {
+    window.addEventListener(evn, cancelStartLanding, { passive: true });
+  });
+  function onStartLanding() {
+    if (location.hash !== "#start") return;
+    mrwGoToStart(null, true);
+    /* Fonts and late layout can shift the section after the first snap —
+       re-settle a couple of times unless the user has taken over. */
+    cancelStartLanding();
+    startLandingTimers = [400, 1200].map(function (ms) {
+      return setTimeout(function () {
+        if (location.hash === "#start") mrwGoToStart(null, true);
+      }, ms);
+    });
+  }
+  requestAnimationFrame(function () { requestAnimationFrame(onStartLanding); });
+  window.addEventListener("load", onStartLanding);
+  window.addEventListener("pageshow", function (ev) { if (ev.persisted) onStartLanding(); });
 
   /* 9. HorizonX-style helpers shared with the inline signup script */
   var toastBox = null;

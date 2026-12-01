@@ -5,8 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy — MyRoomWatch</title>
 <meta name="description" content="What MyRoomWatch collects, why, how long we keep it, and the rights you have under GDPR.">
+<link rel="canonical" href="https://www.myroomwatch.com/privacy">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.myroomwatch.com/privacy">
+<meta property="og:site_name" content="MyRoomWatch">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Privacy Policy — MyRoomWatch">
+<meta property="og:description" content="What MyRoomWatch collects, why, how long we keep it, and the rights you have under GDPR.">
+<meta property="og:image" content="https://www.myroomwatch.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MyRoomWatch — watch a refundable hotel booking and get an email before your free-cancellation deadline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy Policy — MyRoomWatch">
+<meta name="twitter:description" content="What MyRoomWatch collects, why, how long we keep it, and the rights you have under GDPR.">
+<meta name="twitter:image" content="https://www.myroomwatch.com/og.png">
+<meta name="twitter:image:alt" content="MyRoomWatch — watch a refundable hotel booking and get an email before your free-cancellation deadline">
+<meta name="theme-color" content="#0D2137">
+<link rel="alternate" type="text/markdown" href="https://www.myroomwatch.com/privacy.md">
+<link rel="describedby" href="https://www.myroomwatch.com/llms.txt">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="site.css">
+
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '955713480660923');
+fbq('track', 'PageView');
+// Shared tracker: mrwFb(name, params, eventId) — eventId pairs the browser
+// event with its Conversions API twin for deduplication.
+window.mrwFb = function (name, params, eventId) {
+  try { fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
+};
+// Server-side companion: posts the event to our API so the Conversions API
+// receives the same event_id (plus _fbp/_fbc, and the email when known).
+// text/plain keeps sendBeacon preflight-free; the API parses the body as JSON.
+window.mrwFbBeacon = function (eventName, eventId, email) {
+  try {
+    var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
+    var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
+    var body = JSON.stringify({
+      event_name: eventName,
+      event_id: eventId,
+      event_source_url: location.href.split("#")[0],
+      fbp: fbp ? decodeURIComponent(fbp[1]) : null,
+      fbc: fbc ? decodeURIComponent(fbc[1]) : null,
+      email: email || null
+    });
+    var url = "https://api.myroomwatch.com/billing/meta/event";
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
+    } else {
+      fetch(url, { method: "POST", body: body, keepalive: true });
+    }
+  } catch (e) {}
+};
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
+<!-- End Meta Pixel -->
 </head>
 <body>
 
@@ -15,15 +76,15 @@
     <a class="logo" href="/"><span class="logo-mark"></span>MyRoomWatch</a>
     <nav class="nav">
       <a href="/#how">How it works</a>
-      <a class="btn btn-ghost" href="/dashboard.html">Sign in</a>
-      <a class="btn btn-dark" href="/#start">Start watching, free</a>
+      <a class="btn btn-ghost" href="/dashboard">Sign in</a>
+      <a class="btn btn-dark" href="/#start">Start saving</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap legal">
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: 24 November 2026</p>
+  <p class="updated">Last updated: 1 December 2026</p>
 
   <p class="lede">MyRoomWatch watches a hotel booking you already made and emails you
   about 48 hours before your free-cancellation deadline, telling you if we've seen
@@ -33,16 +94,18 @@
 
   <h2>Who we are</h2>
   <p>MyRoomWatch is operated by <strong>SIA ONEZERO</strong>, registered in Latvia
-  (European Union). We are the data controller for the personal data described here.
-  Contact us any time at <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a>.</p>
+  (European Union), registration number 41503079902, registered address
+  Kolkasraga iela 3-15, Riga, LV-1002, Latvia. We are the data controller for the
+  personal data described here. Contact us any time at
+  <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a>.</p>
 
   <h2>What we collect</h2>
   <table class="legal-table">
     <thead><tr><th>Data</th><th>Why we need it</th></tr></thead>
     <tbody>
       <tr>
-        <td>Your email address and a hashed password</td>
-        <td>To create your account, sign you in, match a forwarded booking to you, and send your alerts. Passwords are stored only as a one-way hash — we cannot read them.</td>
+        <td>Your email address (and, for older accounts that set one, a hashed password)</td>
+        <td>To create your account, sign you in, match a forwarded booking to you, and send your alerts. New accounts sign in with an emailed link and have no password at all; where a password exists it is stored only as a one-way hash — we cannot read it.</td>
       </tr>
       <tr>
         <td>The booking confirmation you forward, and the details we extract from it (hotel, city, dates, room and board, occupancy, price, currency, refundable status, cancellation deadline)</td>
@@ -74,17 +137,21 @@
   <p>We use a small number of providers, each only for a specific job:</p>
   <ul>
     <li><strong>Render</strong> — hosting of our application and database.</li>
-    <!-- [CONFIRM with Ilja]: render.yaml sets no region, so "EU region" was an
+    <!-- TODO(Ilja): render.yaml sets no region, so "EU region" was an
          unverified claim and has been removed. Check the actual region in the
          Render dashboard; if data should stay in the EU, migrate to Frankfurt
          and the line can say so again. Transfers to US providers below
          (Postmark, Anthropic, Klaviyo, SerpApi) also need a safeguards line
          (SCCs / EU-US DPF) after checking each vendor's DPA. -->
-    <li><strong>Postmark</strong> — receives the booking confirmations you forward to <code>save@myroomwatch.com</code>.</li>
+    <li><strong>Postmark</strong> — receives the booking confirmations you forward to <code>save@myroomwatch.com</code>, and delivers your sign-in link emails.</li>
     <li><strong>Anthropic (Claude)</strong> — reads a forwarded confirmation to extract the booking details. The email text is sent for processing and is not used to train models.</li>
     <li><strong>SerpApi</strong> — provides Google Hotels rate data. We send the hotel's name and city (or its Google property identifier), the stay dates and the guest count — never your identity.</li>
     <li><strong>Klaviyo</strong> — delivers your alert emails.</li>
     <li><strong>Vercel</strong> — serves this website.</li>
+    <li><strong>Meta Platforms</strong> — measures our own advertising. The Meta
+    Pixel on this site and our server send Meta the pages you visit here, ad
+    events (such as starting checkout) and, when you sign up or buy, a hashed
+    (SHA-256) version of your email address.</li>
   </ul>
   <p>We do not sell your personal data, and we do not share it for anyone else's
   advertising.</p>
@@ -105,9 +172,11 @@
   supervisory authority.</p>
 
   <h2>Cookies</h2>
-  <p>This site sets no tracking or advertising cookies. When you sign in, we store a
-  session token in your browser's local storage purely to keep you signed in; it
-  never leaves your device except to authenticate you with our API.</p>
+  <p>We use one advertising tool: the Meta Pixel, which sets cookies (such as
+  <code>_fbp</code>/<code>_fbc</code>) to measure our own ads — see Meta Platforms
+  above. We set no other tracking or advertising cookies. When you sign in, we
+  store a session token in your browser's local storage purely to keep you signed
+  in; it never leaves your device except to authenticate you with our API.</p>
 
   <h2>Changes</h2>
   <p>If we change this policy we'll update the date above and, for anything
@@ -117,8 +186,16 @@
 <footer class="site-footer">
   <div class="wrap">
     <a class="logo" href="/"><span class="logo-mark"></span>MyRoomWatch</a>
-    <p>© 2026 MyRoomWatch · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
-       · <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a></p>
+    <div class="fcol">
+      <ul class="footer-guides">
+        <li><a href="/hotel-price-drop-tracker">Hotel price drop tracker</a></li>
+        <li><a href="/booking-com-price-drop">Booking.com price drop</a></li>
+        <li><a href="/expedia-price-drop">Expedia price drop</a></li>
+        <li><a href="/free-cancellation-hotel-rebooking">Free-cancellation rebooking</a></li>
+      </ul>
+      <p>© 2026 MyRoomWatch · SIA ONEZERO, Latvia, EU · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/dashboard">Sign in</a> · <a href="mailto:hello@myroomwatch.com">hello@myroomwatch.com</a><br>
+         We read the booking you forward and email you back. You always rebook yourself.</p>
+    </div>
   </div>
 </footer>
 </body>
