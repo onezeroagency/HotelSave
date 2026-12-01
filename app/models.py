@@ -53,6 +53,11 @@ class User(Base):
     # matched back to the ad click.
     meta_fbp: Mapped[str | None] = mapped_column(String(128))
     meta_fbc: Mapped[str | None] = mapped_column(String(512))
+
+    # Set once the Founding Member welcome email has actually been delivered
+    # (the Stripe webhook sends it on the first upgrade to pro; a failed send
+    # leaves this null so a webhook retry can complete it).
+    welcome_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     plan_status: Mapped[str] = mapped_column(
         String(20), default=PlanStatus.free.value, nullable=False
     )

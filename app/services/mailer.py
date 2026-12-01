@@ -95,3 +95,63 @@ def magic_link_email(link: str, expires_minutes: int) -> tuple[str, str, str]:
   </table>
 </body></html>"""
     return subject, html, text
+
+
+def founding_welcome_email() -> tuple[str, str, str]:
+    """(subject, html, text) for the Founding Member welcome, sent by the
+    Stripe webhook on the first upgrade to pro. Watch-only copy."""
+    subject = "You're a Founding Member"
+    text = (
+        "You're in — Founding Member at $49/year, billed annually. That rate "
+        "stays locked for as long as your subscription stays active (the "
+        "regular price after beta is $149/year).\n\n"
+        "Every refundable booking you forward is now watched — no limit.\n\n"
+        "Next step: forward your next refundable hotel confirmation to "
+        "save@myroomwatch.com from this email address, and we'll start "
+        "watching it before your free-cancellation deadline.\n\n"
+        "Open your dashboard: https://www.myroomwatch.com/dashboard\n\n"
+        "Manage or cancel anytime by emailing hello@myroomwatch.com. Changed "
+        "your mind? The 30-day money-back guarantee applies — email "
+        "hello@myroomwatch.com within 30 days of payment for a full refund.\n\n"
+        "MyRoomWatch · SIA ONEZERO, Latvia, EU · hello@myroomwatch.com"
+    )
+    html = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background:#F4F6F8;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F8;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;padding:32px;">
+        <tr><td style="font-size:18px;font-weight:bold;color:#0D2137;padding-bottom:20px;">MyRoomWatch</td></tr>
+        <tr><td style="font-size:22px;font-weight:bold;color:#0D2137;padding-bottom:12px;">You're a Founding Member</td></tr>
+        <tr><td style="font-size:15px;line-height:1.6;color:#3C4A5A;padding-bottom:16px;">
+          Your plan is <strong>$49/year, billed annually</strong> — and that
+          rate stays locked for as long as your subscription stays active.
+          The regular price after beta is $149/year.
+        </td></tr>
+        <tr><td style="font-size:15px;line-height:1.6;color:#3C4A5A;padding-bottom:24px;">
+          Every refundable booking you forward is now watched — no limit.
+        </td></tr>
+        <tr><td style="padding-bottom:24px;">
+          <a href="https://www.myroomwatch.com/dashboard" style="display:inline-block;background:#0A7A52;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:12px;">Open my dashboard</a>
+        </td></tr>
+        <tr><td style="font-size:14px;line-height:1.6;color:#3C4A5A;border-top:1px solid #E5EAEF;padding-top:20px;padding-bottom:20px;">
+          <strong>Next step:</strong> forward your next refundable hotel
+          confirmation to <strong>save@myroomwatch.com</strong> from this email
+          address, and we'll start watching it before your free-cancellation
+          deadline.
+        </td></tr>
+        <tr><td style="font-size:13px;line-height:1.6;color:#6B7A8A;">
+          Manage or cancel anytime by emailing hello@myroomwatch.com. Changed
+          your mind? The 30-day money-back guarantee applies — email
+          hello@myroomwatch.com within 30 days of payment for a full refund.
+        </td></tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;padding:16px 8px;">
+        <tr><td style="font-size:12px;color:#8A97A5;line-height:1.6;">
+          MyRoomWatch · SIA ONEZERO, Latvia, EU · hello@myroomwatch.com
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>"""
+    return subject, html, text

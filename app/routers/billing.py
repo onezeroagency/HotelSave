@@ -5,6 +5,7 @@ event fired off the Stripe webhook."""
 
 import json
 import logging
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from sqlalchemy import func, select
@@ -15,7 +16,7 @@ from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user
 from ..enums import PlanStatus
-from ..services import meta_capi, stripe_service
+from ..services import mailer, meta_capi, stripe_service
 from .auth import _client_ip
 
 logger = logging.getLogger("hotelsave.billing")
@@ -110,6 +111,31 @@ async def stripe_webhook(
                         event_source_url=f"{settings.site_base_url}/pricing",
                         custom_data={"value": value, "currency": currency, **meta_capi.CONTENT},
                     )
+
+                # Founding welcome email, once per user — on the first upgrade,
+                # or on a Stripe retry when an earlier send failed (the plan
+                # change and CAPI Purchase are already committed above, so a
+                # mail failure can never cost entitlement or measurement).
+                # welcome_sent_at is set only after a successful send, and a
+                # send failure still returns 200: Stripe's own retry of this
+                # event is the retry mechanism.
+                if user.welcome_sent_at is None:
+                    try:
+                        subject, html, text = mailer.founding_welcome_email()
+                        if mailer.send_email(user.email, subject, html, text):
+                            user.welcome_sent_at = datetime.now(timezone.utc)
+                            db.commit()
+                            logger.info("Founding welcome sent to %s", user.email)
+                        else:
+                            logger.error(
+                                "Founding welcome NOT delivered for %s — a webhook "
+                                "redelivery will retry it", user.email,
+                            )
+                    except Exception:
+                        logger.exception(
+                            "Founding welcome send crashed for %s — webhook still 200",
+                            user.email,
+                        )
             else:
                 logger.warning(
                     "checkout.session.completed %s (session %s) without email or known customer",
