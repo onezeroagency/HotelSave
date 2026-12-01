@@ -2,9 +2,9 @@
 
 Klaviyo owns lifecycle email (flows, copy, timing); this mailer exists for
 the one message that must carry a server-minted secret and arrive within
-seconds: the magic login link. Without POSTMARK_SERVER_TOKEN it dry-runs to
-the log and reports success, same contract as the Klaviyo client, so the
-rest of the system can be exercised without a live account.
+seconds: the magic login link, and the Founding Member welcome. Without
+POSTMARK_SERVER_TOKEN it dry-runs to the log and returns False — logged, not
+delivered — so delivery bookkeeping (welcome_sent_at) stays honest.
 """
 
 import logging
@@ -23,8 +23,11 @@ def send_email(to: str, subject: str, html_body: str, text_body: str) -> bool:
     deliberately dry-run), False when delivery failed — callers that tell the
     user "check your inbox" should log loudly on False."""
     if not settings.postmark_server_token:
+        # False, not True: nothing was delivered. Callers that record delivery
+        # (welcome_sent_at) must never mark a customer as emailed because the
+        # token was missing; the magic-link caller only logs on False.
         logger.info("[postmark:dry-run] to=%s subject=%r\n%s", to, subject, text_body)
-        return True
+        return False
 
     payload = {
         "From": settings.postmark_from_email,
