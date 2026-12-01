@@ -153,12 +153,21 @@ def test_browser_event_relay_stores_fbp_and_forwards(
     assert event["custom_data"]["value"] == 49.00
     assert event["user_data"]["fbp"] == "fb.1.123.456"
 
+    # Lead (landing signup) is on the allowlist and forwards too.
+    r2 = auth_client.post(
+        "/billing/meta/event",
+        content=b'{"event_name":"Lead","event_id":"evt-lead-1","email":"traveler@example.com"}',
+    )
+    assert r2.status_code == 204
+    lead = capi_calls[-1]["json"]["data"][0]
+    assert lead["event_name"] == "Lead" and lead["event_id"] == "evt-lead-1"
+
     # Garbage and unknown events are swallowed silently (fire-and-forget).
     assert auth_client.post("/billing/meta/event", content=b"not json").status_code == 204
     assert auth_client.post(
         "/billing/meta/event", content=b'{"event_name":"Hack","event_id":"x"}'
     ).status_code == 204
-    assert len(capi_calls) == 1  # neither reached Meta
+    assert len(capi_calls) == 2  # neither bad call reached Meta
 
 
 def test_purchase_capi_uses_stored_fbp(auth_client, capi_calls, monkeypatch):

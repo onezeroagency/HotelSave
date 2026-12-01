@@ -128,6 +128,8 @@ def _session_email(obj: dict) -> str | None:
 _BROWSER_EVENTS: dict[str, dict | None] = {
     "InitiateCheckout": {"value": 49.00, "currency": "USD", **meta_capi.CONTENT},
     "CompleteRegistration": None,
+    # Fired by the landing on a successful magic-link signup.
+    "Lead": None,
 }
 
 
