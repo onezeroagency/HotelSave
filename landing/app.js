@@ -6,7 +6,7 @@
 (function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
-  var eur = function (n) { return "€" + Math.round(n).toLocaleString("en-IE"); };
+  var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
 
   /* 1. Scroll reveal, staggered 70ms per sibling within each section */
   var els = document.querySelectorAll(".reveal");
@@ -41,7 +41,7 @@
     return pts.join(" ");
   }
   function setStep(i) {
-    nightly.textContent = eur(steps[i]);
+    nightly.textContent = usd(steps[i]);
     spark.setAttribute("points", sparkPoints(i));
     stateText.textContent = i === 0 ? "Watching · check #31" : "Lower rate seen · check #" + (31 + i);
   }
@@ -142,13 +142,13 @@
     });
     var from = parseInt(ccTotal.textContent.replace(/\D/g, ""), 10) || 486;
     var to = view === 1 ? 429 : 486;
-    if (reduce || from === to) { ccTotal.textContent = eur(to); return; }
+    if (reduce || from === to) { ccTotal.textContent = usd(to); return; }
     if (ccTween) cancelAnimationFrame(ccTween);
     var t0 = performance.now(), dur = 600;
     (function roll(now) {
       var p = Math.min((now - t0) / dur, 1);
       p = 1 - Math.pow(1 - p, 3); // ease-out cubic
-      ccTotal.textContent = eur(from + (to - from) * p);
+      ccTotal.textContent = usd(from + (to - from) * p);
       if (p < 1) ccTween = requestAnimationFrame(roll); else ccTween = null;
     })(t0);
   }
@@ -175,7 +175,7 @@
   }
 
   /* 6. Savings calculator: presets, filled tracks, floating tips, rolling total.
-     Illustrative 10% drop with the [CONFIRM] floor max(€10, 3%). */
+     Illustrative 10% drop with the [CONFIRM] floor max($10, 3%). */
   var cp = $("c-price"), cn = $("c-nights"), oKeep = $("o-keep");
   var presets = $("calc-presets");
   var keepTween = null, keepShown = 45;
@@ -187,14 +187,14 @@
     if (tip) tip.textContent = label;
   }
   function rollKeep(to) {
-    if (reduce) { oKeep.textContent = eur(to); keepShown = to; return; }
+    if (reduce) { oKeep.textContent = usd(to); keepShown = to; return; }
     if (keepTween) cancelAnimationFrame(keepTween);
     var from = keepShown, t0 = performance.now(), dur = 450;
     (function roll(now) {
       var p = Math.min((now - t0) / dur, 1);
       p = 1 - Math.pow(1 - p, 3);
       keepShown = from + (to - from) * p;
-      oKeep.textContent = eur(keepShown);
+      oKeep.textContent = usd(keepShown);
       if (p < 1) keepTween = requestAnimationFrame(roll); else { keepTween = null; keepShown = to; }
     })(t0);
   }
@@ -206,8 +206,8 @@
   }
   function calc() {
     var p = +cp.value, n = +cn.value, tot = p * n, keep = tot * 0.10, floor = Math.max(10, tot * 0.03);
-    $("o-price").textContent = eur(p); $("o-nights").textContent = n;
-    setFill(cp, $("tip-price"), eur(p));
+    $("o-price").textContent = usd(p); $("o-nights").textContent = n;
+    setFill(cp, $("tip-price"), usd(p));
     setFill(cn, $("tip-nights"), n + (n === 1 ? " night" : " nights"));
     rollKeep(keep);
     var ok = keep >= floor, f = $("o-flag");
@@ -415,7 +415,7 @@
   var triggers = document.getElementById("why-triggers");
   if (!sec || !chart || !line || !triggers) return;
 
-  var STAGES = [{ x: 104, p: "€185" }, { x: 188, p: "€162" }, { x: 258, p: "€138" }];
+  var STAGES = [{ x: 104, p: "$185" }, { x: 188, p: "$162" }, { x: 258, p: "$138" }];
   var total = 0, ENDS = [];
 
   function measure() {

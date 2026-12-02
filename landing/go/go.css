@@ -26,11 +26,10 @@ mark{background:linear-gradient(transparent 52%,#FFE7A8 52%);color:inherit;paddi
 h1,h2,h3{font-family:var(--f-head);color:var(--ink);text-wrap:balance;margin:0}
 
 /* top chrome */
-.adbar{background:var(--ink);color:#B9C4D0;font:600 12px/1.3 var(--f-body);letter-spacing:.02em;text-transform:uppercase;text-align:center;padding:7px 12px;padding-top:calc(7px + env(safe-area-inset-top, 0px))}
-.brandbar{background:var(--ink);display:flex;justify-content:center;align-items:center;padding:10px 0 14px}
+.brandbar{background:var(--ink);display:flex;justify-content:center;align-items:center;padding:10px 0 14px;padding-top:calc(10px + env(safe-area-inset-top, 0px))}
 .logo{display:inline-flex;align-items:center;gap:10px;font:800 19px/1 var(--f-head);letter-spacing:-.025em;color:#fff;text-decoration:none;min-height:44px}
 .logo-mark{width:28px;height:28px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='14 14 72 72' fill='none'%3E%3Cpath d='M24 14 H76 C81.5 14 86 18.5 86 24 V45.5 C86 48.0 84.0 50 81.5 50 H57 C53.1 50 50 53.1 50 57 V81.5 C50 84.0 48.0 86 45.5 86 H24 C18.5 86 14 81.5 14 76 V24 C14 18.5 18.5 14 24 14 Z' fill='%23FFFFFF'/%3E%3Crect x='57' y='57' width='29' height='29' rx='7' fill='%2300A870'/%3E%3C/svg%3E") center/contain no-repeat}
-.masthead{background:var(--ink);color:#fff;text-align:center;padding:16px 16px 14px}
+.masthead{background:var(--ink);color:#fff;text-align:center;padding:16px 16px 14px;padding-top:calc(16px + env(safe-area-inset-top, 0px))}
 .masthead__name{font:800 24px/1 var(--f-head);letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px;color:#fff}
 .masthead__tag{font:500 14px/1.35 var(--f-body);color:#C9D3DE;margin:0}
 
