@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Hotel Room Can Get Cheaper After You Book | The Room Rate from MyRoomWatch</title>
+<meta name="description" content="Hotel prices keep moving after you book. Learn why, how refundable bookings let you keep the difference, and how to stop checking by hand.">
+<meta name="robots" content="noindex,follow">
+<meta property="og:title" content="Your Hotel Room Can Get Cheaper After You Book | The Room Rate from MyRoomWatch">
+<meta property="og:description" content="Hotel prices keep moving after you book. Learn why, how refundable bookings let you keep the difference, and how to stop checking by hand.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0D2137">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/go/go.css">
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '955713480660923');
+fbq('track', 'PageView');
+// Shared tracker: mrwFb(name, params, eventId) — eventId pairs the browser
+// event with its Conversions API twin for deduplication.
+window.mrwFb = function (name, params, eventId) {
+  try { fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
+};
+// Server-side companion: posts the event to our API so the Conversions API
+// receives the same event_id (plus _fbp/_fbc, and the email when known).
+// text/plain keeps sendBeacon preflight-free; the API parses the body as JSON.
+window.mrwFbBeacon = function (eventName, eventId, email) {
+  try {
+    var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
+    var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
+    var body = JSON.stringify({
+      event_name: eventName,
+      event_id: eventId,
+      event_source_url: location.href.split("#")[0],
+      fbp: fbp ? decodeURIComponent(fbp[1]) : null,
+      fbc: fbc ? decodeURIComponent(fbc[1]) : null,
+      email: email || null
+    });
+    var url = "https://api.myroomwatch.com/billing/meta/event";
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
+    } else {
+      fetch(url, { method: "POST", body: body, keepalive: true });
+    }
+  } catch (e) {}
+};
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
+</head>
+<body>
+<header class="masthead">
+<div class="mh-name">THE ROOM RATE</div>
+<div class="mh-tag">Travel money explained, from MyRoomWatch · Advertisement</div>
+</header>
+<main class="col">
+<article>
+
+<h1>Your Hotel Room Can Get Cheaper After You Book. Hotels Just Won't Tell&nbsp;You.</h1>
+<p class="dek">Hotel prices keep moving long after you've paid. If you booked with free cancellation, a lower price can still be yours, but only if somebody notices in time. Here's how it works, and the simple rule that lets you keep the difference.</p>
+<div class="byline"><span class="avatar" aria-hidden="true">M</span><span>By the MyRoomWatch Travel Desk · December 2026 · 6 min read</span></div>
+
+<figure class="fig"><img src="/go/img/img-04.jpg" alt="A hand holding a keycard at a hotel room door" width="1200" height="900" fetchpriority="high"></figure>
+
+<hr>
+
+<h2>The same room doesn't always cost the&nbsp;same</h2>
+<p>Most travelers assume that booking early locks in the best price. Often it does. But not always: the price of the exact same room can go up and down between the day you book and the day you arrive, and the hotel has no reason to tell you when it falls.</p>
+
+<h2>Why hotel prices go down, not just&nbsp;up</h2>
+<p>Hotels price rooms the way airlines price seats: with software that changes rates, sometimes daily, depending on demand. As your dates get closer, three things commonly push the price <strong>down</strong>:</p>
+
+<table class="tbl tbl-rows">
+<thead><tr><th scope="col">What happens</th><th scope="col">Why the price drops</th></tr></thead>
+<tbody>
+<tr><th scope="row">A group block cancels</th><td>A conference, wedding or tour gives back rooms the hotel now needs to fill</td></tr>
+<tr><th scope="row">Rooms are unsold near check-in</th><td>An empty room earns nothing that night</td></tr>
+<tr><th scope="row">A nearby hotel undercuts</th><td>Pricing systems often react automatically</td></tr>
+</tbody>
+</table>
+
+<figure class="fig"><img src="/go/img/img-07-nightly-rate-chart.png" alt="Example chart: a nightly rate booked at $185 dips to $167 before the free-cancellation deadline, labeled Example" width="1600" height="900" loading="lazy"></figure>
+
+<h2>How often does it&nbsp;happen?</h2>
+<p>Nobody publishes official numbers, but a few services that watch hotel prices have shared what they saw. These are their findings, not MyRoomWatch results, and they measure different things, so read them as a rough guide rather than a promise.</p>
+
+<table class="tbl tbl-rows tbl-links">
+<thead><tr><th scope="col">What was reported</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><th scope="row">A lower rate for the same room appeared at some point on 54.2% of 92,235 luxury room-stays. Among those that dropped, the median drop was 8.2% (about $43 a night).</th><td><a href="https://fermata.travel/blog/how-often-do-hotel-room-prices-drop" target="_blank" rel="noopener">Fermata, July 2026</a></td></tr>
+<tr><th scope="row">Pruvo's founder told Frommer's in 2019 that rates dipped for 40% of the bookings Pruvo monitors, with average savings of 17%.</th><td><a href="https://www.frommers.com/blogs/arthur-frommer-online/an-app-that-almost-guarantees-the-lowest-hotel-rates/" target="_blank" rel="noopener">Frommer's, 2019</a></td></tr>
+<tr><th scope="row">Rate Ranger monitored 232 bookings in 2026 and found a lower rate on 90 of them. For 71 of those 90, the lower rate was already there on the first check.</th><td><a href="https://www.rateranger.io/blog/hotel-price-drop-study/" target="_blank" rel="noopener">Rate Ranger, August 2026</a></td></tr>
+</tbody>
+</table>
+
+<p>That also means the opposite: <strong>many bookings never drop at all.</strong> In Rate Ranger's sample, 142 of 232 bookings never showed a lower rate. Anyone who promises you a saving on every trip isn't being straight with you.</p>
+<p>The Rate Ranger result also points to a useful habit: look at today's price soon after you book, not just near the deadline.</p>
+
+<h2>Why almost nobody catches&nbsp;it</h2>
+<p>Because the moment you book, you stop looking. That's human. You've done the research, compared the sites and paid. Checking the same price every few days for the next two months is nobody's idea of fun, and the confirmation email doesn't remind you.</p>
+<p>Meanwhile the window that matters, the time before your <strong>free-cancellation deadline</strong>, quietly closes.</p>
+
+<h2>The rule that lets you keep the&nbsp;difference</h2>
+<p>If your booking is <strong>refundable</strong>, a price drop is an opportunity rather than a regret:</p>
+
+<ol class="steps">
+<li><strong>Book the same room again at the lower rate.</strong> Same hotel, same room type, same dates, same number of guests, and make sure the new rate is still refundable.</li>
+<li><strong>Wait for the new confirmation</strong> to arrive in your inbox.</li>
+<li><strong>Then cancel the original</strong> on the site where you booked it, before its free-cancellation deadline.</li>
+</ol>
+
+<p>You never go without a room, and the difference stays with you.</p>
+<p><strong>Illustrative example:</strong> a $600 stay that drops 10% before your deadline is $60 back. <em class="ex-note">Example math, not a quote or a promise.</em></p>
+<p>If your booking is <strong>non-refundable</strong>, unfortunately none of this applies.</p>
+
+<h2>Doing it&nbsp;yourself</h2>
+<p>You can absolutely do this on your own:</p>
+<ul>
+<li>Note your free-cancellation deadline, including the hotel's time zone, the day you book.</li>
+<li>Check the price for your exact room and dates every few days.</li>
+<li>Compare the <strong>all-in</strong> price, including taxes and fees, not the nightly teaser.</li>
+</ul>
+<p>It works. The hard part is keeping it up for weeks, across every trip.</p>
+
+<h2>The easier way: let someone watch it for&nbsp;you</h2>
+<p>That's why we built <strong>MyRoomWatch</strong>. It does the watching; you stay in control of the booking.</p>
+
+<ol class="steps">
+<li><strong>Forward your refundable confirmation</strong> to <strong>save@myroomwatch.com</strong>.</li>
+<li><strong>We keep checking that exact room,</strong> those dates and those cancellation terms, comparing all-in prices with taxes and mandatory fees included.</li>
+<li><strong>We email you when the price drops, while you can still cancel for free.</strong> If it never does, you'll still hear from us before your window closes.</li>
+<li><strong>You check the new price and rebook it yourself,</strong> then cancel the original once the new booking is confirmed.</li>
+</ol>
+
+<figure class="fig fig-phone"><img src="/go/img/img-05-alert-email.png" alt="Example alert email on a phone" width="680" height="1520" loading="lazy"></figure>
+
+<div class="cta">
+<a class="btn-p" data-cta href="https://www.myroomwatch.com/?utm_source=meta&amp;utm_medium=paid_social&amp;utm_campaign=mrw_adv&amp;utm_content=04-explainer#start">Start saving</a>
+<p class="note">Free plan: 1 booking, no card needed.</p>
+<a class="btn-o" data-cta href="https://www.myroomwatch.com/pricing?utm_source=meta&amp;utm_medium=paid_social&amp;utm_campaign=mrw_adv&amp;utm_content=04-explainer">Want every booking watched? See Founding Member →</a>
+<p class="price-line">Founding price: $49/year · $149/year after beta · 30-day money-back guarantee</p>
+</div>
+
+<h2>What MyRoomWatch doesn't&nbsp;do</h2>
+<p>We'd rather be clear up front:</p>
+<ul>
+<li><strong>We don't book or cancel anything for you.</strong> We never take over your reservation.</li>
+<li><strong>We can't make a price drop.</strong> If yours doesn't, you keep your booking exactly as it is.</li>
+<li><strong>We can't help with non-refundable rates.</strong> There's nothing to rebook.</li>
+</ul>
+
+<h2>Is it safe to forward my&nbsp;booking?</h2>
+<p>A fair question, and one to ask of any service.</p>
+<ul>
+<li>We read the hotel, room and dates from the confirmation you forward. We never ask for your booking-site password.</li>
+<li>Your card never touches our servers. The optional paid plan is processed by Stripe.</li>
+<li>MyRoomWatch is run by <strong>SIA ONEZERO</strong>, registered in Riga, Latvia, in the EU, under GDPR. We delete your data whenever you ask: hello@myroomwatch.com.</li>
+<li>Sign-in is passwordless: we email you a link.</li>
+</ul>
+
+<h2>Who it's&nbsp;for</h2>
+<ul class="checks">
+<li>✅ People who book refundable hotels weeks or months ahead</li>
+<li>✅ Couples and families who take several trips a year</li>
+<li>✅ Anyone who'd rather not check prices themselves but wants to stay in control</li>
+<li>❌ Not useful if you only book non-refundable rates or book at the last minute</li>
+</ul>
+
+<h2>What it&nbsp;costs</h2>
+
+<table class="tbl tbl-cards">
+<thead><tr><th scope="col"></th><th scope="col">Free plan</th><th scope="col">Founding Member</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bookings watched</th><td>1 at a time</td><td>Every booking you forward</td></tr>
+<tr><th scope="row">Card needed</th><td>No</td><td>Yes</td></tr>
+<tr><th scope="row">Price</th><td>$0</td><td>$49/year (regular $149/year after beta)</td></tr>
+<tr><th scope="row">Guarantee</th><td>n/a</td><td>30-day money-back</td></tr>
+</tbody>
+</table>
+<div class="plan-cards" aria-hidden="true">
+<div class="plan-card"><div class="pc-h">Free plan</div><dl>
+<dt>Bookings watched</dt><dd>1 at a time</dd>
+<dt>Card needed</dt><dd>No</dd>
+<dt>Price</dt><dd>$0</dd>
+</dl></div>
+<div class="plan-card"><div class="pc-h">Founding Member</div><dl>
+<dt>Bookings watched</dt><dd>Every booking you forward</dd>
+<dt>Card needed</dt><dd>Yes</dd>
+<dt>Price</dt><dd>$49/year (regular $149/year after beta)</dd>
+<dt>Guarantee</dt><dd>30-day money-back</dd>
+</dl></div>
+</div>
+
+<p>Your $49 stays locked while you're subscribed. For a refund within 30 days, email hello@myroomwatch.com.</p>
+
+<div class="cta">
+<a class="btn-p" data-cta href="https://www.myroomwatch.com/?utm_source=meta&amp;utm_medium=paid_social&amp;utm_campaign=mrw_adv&amp;utm_content=04-explainer#start">Start saving</a>
+<p class="note">Free plan: 1 booking, no card needed.</p>
+<a class="btn-o" data-cta href="https://www.myroomwatch.com/pricing?utm_source=meta&amp;utm_medium=paid_social&amp;utm_campaign=mrw_adv&amp;utm_content=04-explainer">Want every booking watched? See Founding Member →</a>
+</div>
+
+<h2>Quick&nbsp;answers</h2>
+<p><strong>Do I have to rebook myself?</strong> Yes. That's deliberate: nothing changes unless you change it.<br>
+<strong>What if I only have one trip?</strong> The free plan is enough.<br>
+<strong>Can I cancel?</strong> You can get a full refund within 30 days of paying for Founding Member. After that you can cancel any time, effective at the end of the paid year.</p>
+
+<hr>
+<p class="legal">Advertisement written by MyRoomWatch. Example figures are illustrative math. Published findings are as reported by the sources linked above and are not MyRoomWatch results. Your hotel's rate may never fall. Operated by SIA ONEZERO, Latvia, EU.</p>
+
+</article>
+</main>
+
+<div class="go-sticky" role="complementary">
+<span class="st-note">Your first booking watched free · No card needed</span>
+<a class="btn-p" data-cta href="https://www.myroomwatch.com/?utm_source=meta&amp;utm_medium=paid_social&amp;utm_campaign=mrw_adv&amp;utm_content=04-explainer#start">Start saving</a>
+</div>
+
+<script src="/go/go.js" defer></script>
+</body>
+</html>
