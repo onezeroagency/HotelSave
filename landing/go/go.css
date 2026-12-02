@@ -45,8 +45,6 @@ h1,h2,h3{font-family:var(--f-head);color:var(--ink);text-wrap:balance;margin:0}
 .byline__meta{font:400 14px/1.3 var(--f-body);color:var(--muted);margin:2px 0 0}
 .hero__media{margin:0 calc(var(--gutter) * -1) 20px;position:relative}
 .hero__media img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.hero__media--wide img{aspect-ratio:16/9}
-.ai-chip{position:absolute;left:10px;top:10px;background:rgba(13,33,55,.78);color:#fff;font:700 13px/1 var(--f-body);padding:6px 9px;border-radius:var(--pill)}
 
 /* sections + type */
 .sec{padding:6px 0 34px}
