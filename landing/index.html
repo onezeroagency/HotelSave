@@ -125,6 +125,9 @@ window.mrwFbBeacon = function (eventName, eventId, email) {
 <noscript><img height="1" width="1" style="display:none" alt=""
 src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J7Z5L5TYRH"></script>
+<script src="/gtag.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -633,6 +636,13 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
         if (window.mrwFb) mrwFb("Lead", {}, leadId);
         if (window.mrwFbBeacon) mrwFbBeacon("Lead", leadId, mail);
       } catch (fbErr) {}
+      // GA4 twin: only on the same successful magic-link response.
+      try {
+        if (window.mrwGa) mrwGa("generate_lead", Object.assign(
+          { method: "magic_link", page_path: location.pathname, engagement_time_msec: 1 },
+          window.mrwAttrUtms ? mrwAttrUtms() : {}
+        ));
+      } catch (gaErr) {}
       if (window.mrwPlayCheck) window.mrwPlayCheck(document.getElementById("signup-check"));
       if (window.mrwToast) window.mrwToast("Sign-in link sent", "Check your inbox — the link works once and expires in 15 minutes.");
     }).catch(function (err) {
@@ -668,6 +678,18 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
     if (proMail) {
       pro.href += (pro.href.indexOf("?") === -1 ? "?" : "&") + "prefilled_email=" + encodeURIComponent(proMail);
     }
+    // GA4 attribution across buy.stripe.com: once the client id is known,
+    // ride it along as client_reference_id="ga:{client_id}" so the webhook
+    // can report the purchase to GA4. The webhook never treats it as a user
+    // id, and checkout works unchanged without it.
+    var gaRefDone = false;
+    function addGaRef(id) {
+      if (gaRefDone || !id) return;
+      gaRefDone = true;
+      pro.href += (pro.href.indexOf("?") === -1 ? "?" : "&") +
+        "client_reference_id=" + encodeURIComponent("ga:" + id);
+    }
+    if (window.mrwGaClientId) mrwGaClientId(addGaRef);
     pro.addEventListener("click", function () {
       try {
         var evId = (window.crypto && crypto.randomUUID)
@@ -679,6 +701,13 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
           content_name: "myroomwatch-founding"
         }, evId);
         if (window.mrwFbBeacon) mrwFbBeacon("InitiateCheckout", evId, proMail || null);
+      } catch (e) {}
+      try {
+        if (window.mrwGa) mrwGa("begin_checkout", Object.assign({
+          value: 49.00, currency: "USD",
+          items: [{ item_id: "myroomwatch-founding", item_name: "Founding Member", price: 49.00, quantity: 1 }],
+          engagement_time_msec: 1
+        }, window.mrwAttrUtms ? mrwAttrUtms() : {}));
       } catch (e) {}
     });
   }

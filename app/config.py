@@ -126,6 +126,12 @@ class Settings(BaseSettings):
     meta_pixel_id: str = "955713480660923"
     meta_capi_token: str | None = None
     meta_capi_base_url: str = "https://graph.facebook.com/v21.0"
+    # GA4 Measurement Protocol (server-side purchase). The API secret is set
+    # only as a Render env var; it must never appear in landing/ or in git.
+    ga4_measurement_id: str = "G-J7Z5L5TYRH"
+    ga4_measurement_api_secret: str | None = None
+    ga4_mp_debug: bool = False
+
 
     @property
     def cors_origin_list(self) -> list[str]:

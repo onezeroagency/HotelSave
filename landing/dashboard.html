@@ -49,6 +49,9 @@ window.mrwFbBeacon = function (eventName, eventId, email) {
 <noscript><img height="1" width="1" style="display:none" alt=""
 src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J7Z5L5TYRH"></script>
+<script src="/gtag.js"></script>
 </head>
 <body class="dash-body">
 
@@ -706,6 +709,10 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
       : "reg-" + Date.now() + "-" + Math.random().toString(36).slice(2);
     if (window.mrwFb) mrwFb("CompleteRegistration", {}, id);
     if (window.mrwFbBeacon) mrwFbBeacon("CompleteRegistration", id, meEmail);
+    // GA4 twin: first dashboard landing of a new account only.
+    try {
+      if (window.mrwGa) mrwGa("sign_up", { method: "magic_link", engagement_time_msec: 1 });
+    } catch (e) {}
   }
 
   wireCopy(document);
@@ -731,6 +738,20 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
             content_name: "myroomwatch-founding"
           }, purchaseSession);
           localStorage.setItem(pk, "1");
+        }
+      } catch (e) {}
+      // GA4 browser purchase: transaction_id = the session id, so GA4
+      // dedupes it against the webhook's Measurement Protocol event. Its own
+      // guard key, so a Meta-only history can't suppress it (or vice versa).
+      try {
+        var gk = "mrw_ga_purchase_" + purchaseSession;
+        if (!localStorage.getItem(gk)) {
+          if (window.mrwGa) mrwGa("purchase", {
+            transaction_id: purchaseSession, value: 49.00, currency: "USD",
+            items: [{ item_id: "myroomwatch-founding", item_name: "Founding Member", price: 49.00, quantity: 1 }],
+            engagement_time_msec: 1
+          });
+          localStorage.setItem(gk, "1");
         }
       } catch (e) {}
     }

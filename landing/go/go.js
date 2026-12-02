@@ -16,6 +16,29 @@
       a.setAttribute("href", href + qs + hash);
     });
   }
+  // GA4 cta_click on every Start saving / Founding link. Non-blocking: no
+  // preventDefault, one event per click; cta_location distinguishes the
+  // sticky bar, the final offer and inline links.
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[data-cta]") : null;
+    if (!a || !window.mrwGa) return;
+    try {
+      var q = new URLSearchParams(location.search);
+      mrwGa("cta_click", {
+        page_path: location.pathname,
+        cta_location: a.closest(".go-sticky") ? "sticky" : (a.closest("[data-final-cta]") ? "footer" : "inline"),
+        link_url: a.href,
+        link_text: (a.textContent || "").replace(/\s+/g, " ").trim(),
+        utm_source: q.get("utm_source") || "",
+        utm_medium: q.get("utm_medium") || "",
+        utm_campaign: q.get("utm_campaign") || "",
+        utm_content: q.get("utm_content") || "",
+        utm_term: q.get("utm_term") || "",
+        engagement_time_msec: 1
+      });
+    } catch (e) {}
+  });
+
   var bar = document.querySelector(".go-sticky");
   if (!bar) return;
   var ticking = false;

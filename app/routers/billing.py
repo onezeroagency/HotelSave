@@ -16,7 +16,7 @@ from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user
 from ..enums import PlanStatus
-from ..services import mailer, meta_capi, stripe_service
+from ..services import ga4, mailer, meta_capi, stripe_service
 from .auth import _client_ip
 
 logger = logging.getLogger("hotelsave.billing")
@@ -111,6 +111,21 @@ async def stripe_webhook(
                         event_source_url=f"{settings.site_base_url}/pricing",
                         custom_data={"value": value, "currency": currency, **meta_capi.CONTENT},
                     )
+
+                    # Server-side GA4 purchase (Measurement Protocol), carried
+                    # across buy.stripe.com by the "ga:{client_id}" token the
+                    # CTA put in client_reference_id. transaction_id = the
+                    # session id, so GA4 dedupes against the dashboard's
+                    # browser purchase. No token or no secret -> skip quietly;
+                    # never a made-up client id (that would mint a junk user).
+                    cref = obj.get("client_reference_id") or ""
+                    if isinstance(cref, str) and cref.startswith("ga:") and cref[3:]:
+                        ga4.send_purchase(cref[3:], session_id, value, currency)
+                    else:
+                        logger.info(
+                            "GA4 purchase skipped for session %s: no ga: client id",
+                            session_id,
+                        )
 
                 # Founding welcome email, once per user — on the first upgrade,
                 # or on a Stripe retry when an earlier send failed (the plan
@@ -249,7 +264,11 @@ def _find_user(
 ) -> models.User | None:
     user = None
     # client_reference_id carries our user id when a checkout sets it; Payment
-    # Link sessions leave it null, so it is never required.
+    # Link sessions leave it null, and the pricing CTAs set it to the GA4
+    # attribution token "ga:{client_id}", which is not a user id — both fall
+    # through to the stripe_customer_id / email matching below.
+    if client_reference_id and str(client_reference_id).startswith("ga:"):
+        client_reference_id = None
     if client_reference_id and str(client_reference_id).isdigit():
         user = db.get(models.User, int(client_reference_id))
     if user is None and customer_id:

@@ -62,6 +62,9 @@ window.mrwFbBeacon = function (eventName, eventId, email) {
 <noscript><img height="1" width="1" style="display:none" alt=""
 src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></noscript>
 <!-- End Meta Pixel -->
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J7Z5L5TYRH"></script>
+<script src="/gtag.js"></script>
 </head>
 <body>
 
@@ -207,6 +210,16 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
     }
     if (cta) cta.href = url;
   }
+  // GA4 attribution across buy.stripe.com: ride the client id along as
+  // client_reference_id="ga:{client_id}". Never a user id; checkout works
+  // unchanged without it.
+  var gaRefDone = false;
+  if (cta && window.mrwGaClientId) mrwGaClientId(function (id) {
+    if (gaRefDone || !id) return;
+    gaRefDone = true;
+    cta.href += (cta.href.indexOf("?") === -1 ? "?" : "&") +
+      "client_reference_id=" + encodeURIComponent("ga:" + id);
+  });
   // Meta InitiateCheckout, paired with a Conversions API twin by event_id.
   // Non-blocking: sendBeacon survives the navigation, so no preventDefault.
   if (cta) cta.addEventListener("click", function () {
@@ -219,6 +232,13 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
       content_name: "myroomwatch-founding"
     }, id);
     if (window.mrwFbBeacon) mrwFbBeacon("InitiateCheckout", id, email || null);
+    try {
+      if (window.mrwGa) mrwGa("begin_checkout", Object.assign({
+        value: 49.00, currency: "USD",
+        items: [{ item_id: "myroomwatch-founding", item_name: "Founding Member", price: 49.00, quantity: 1 }],
+        engagement_time_msec: 1
+      }, window.mrwAttrUtms ? mrwAttrUtms() : {}));
+    } catch (e) {}
   });
 
   // Free-start fallback: nothing is charged here. The email gets a sign-in
@@ -248,6 +268,19 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
       });
       show("Done \u2014 your sign-in link is on its way. Check your inbox.", true);
       form.hidden = true;
+      // Lead events on the same successful magic-link response as the
+      // homepage form: Meta (browser + CAPI twin by event id) and GA4.
+      try {
+        var leadId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        if (window.mrwFb) mrwFb("Lead", {}, leadId);
+        if (window.mrwFbBeacon) mrwFbBeacon("Lead", leadId, mail);
+        if (window.mrwGa) mrwGa("generate_lead", Object.assign(
+          { method: "magic_link", page_path: location.pathname, engagement_time_msec: 1 },
+          window.mrwAttrUtms ? mrwAttrUtms() : {}
+        ));
+      } catch (evErr) {}
     }).catch(function (err) {
       show(err.message || "Something went wrong. Please try again.", false);
     }).finally(function () {
