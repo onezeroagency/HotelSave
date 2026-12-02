@@ -1,8 +1,8 @@
-/* /go pages v2: (1) forward the incoming query string onto every CTA so ad UTMs and
+/* /go pages v3: (1) forward the incoming query string onto every CTA so ad UTMs and
    utm_term={{ad.id}} win (page defaults only apply to direct visits; #start is kept);
-   (2) sticky bar: shown once the hero CTA (or, without one, the first 420px) has
-   scrolled away; hidden while any in-page Start saving button is visible above the
-   bar, so it never covers a CTA already on screen. */
+   (2) sticky bar: shown only once 60% of the page has been scrolled, and hidden
+   while any in-page Start saving button is visible above it, so it never covers
+   a CTA already on screen. */
 (function () {
   var qs = location.search;
   if (qs && qs.length > 1) {
@@ -18,11 +18,10 @@
   }
   var bar = document.querySelector(".go-sticky");
   if (!bar) return;
-  var hero = document.querySelector("[data-hero-cta]");
   var ticking = false;
   function inPageCtaVisible() {
     var vh = window.innerHeight;
-    var reserve = bar.offsetHeight || 96;
+    var reserve = bar.offsetHeight || 72;
     var nodes = document.querySelectorAll("a[data-cta]");
     for (var i = 0; i < nodes.length; i++) {
       if (bar.contains(nodes[i])) continue;
@@ -34,7 +33,8 @@
     return false;
   }
   function update() {
-    var past = hero ? hero.getBoundingClientRect().bottom < 0 : window.scrollY > 420;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var past = max > 0 && window.scrollY > 0.6 * max;
     var show = past && !inPageCtaVisible();
     bar.classList.toggle("show", show);
     bar.setAttribute("aria-hidden", show ? "false" : "true");
@@ -48,7 +48,6 @@
     });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
-  document.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", update);
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", update);
