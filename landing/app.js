@@ -524,16 +524,48 @@
   }
   setH();
   window.addEventListener("resize", setH);
+  // Keyboard activation (Tab + Enter) first triggers the browser's own smooth
+  // focus scroll, which can glide thousands of pixels; a correction computed
+  // mid-flight lands wrong, and two competing smooth scrolls race. So the
+  // correction waits for that scroll to settle, then jumps INSTANTLY by the
+  // exact distance that puts the whole answer at least 16px above the bar —
+  // and runs once more later as a guard, going quiet as soon as it fits.
+  function clearOfBar(d) {
+    var h = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--sticky-cta-h")
+    ) || 0;
+    if (!h || !d.open) return;
+    var r = d.getBoundingClientRect();
+    var freeBottom = window.innerHeight - h - 16;
+    if (r.bottom <= freeBottom + 1) return;
+    var headerTop = 84; // keep the item's top clear of the sticky header
+    var delta = (r.height > freeBottom - headerTop)
+      ? r.top - headerTop            // taller than the free area: align its top
+      : r.bottom - freeBottom;       // otherwise: lift the bottom above the bar
+    window.scrollBy({ top: delta, behavior: "instant" });
+  }
+  function settleAfterScroll(fn) {
+    var done = false;
+    function run() { if (done) return; done = true; fn(); }
+    if ("onscrollend" in window) {
+      var y0 = window.scrollY;
+      setTimeout(function () {
+        // No scroll started (item already on screen): run now, else wait for
+        // the glide to end.
+        if (!done && Math.abs(window.scrollY - y0) < 2) run();
+      }, 180);
+      window.addEventListener("scrollend", run, { once: true });
+      setTimeout(run, 1400); // safety: scrollend can be missed
+    } else {
+      setTimeout(run, 600);
+    }
+  }
   document.querySelectorAll("#faq details").forEach(function (d) {
     d.addEventListener("toggle", function () {
       if (!d.open) return;
-      requestAnimationFrame(function () {
-        var h = parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue("--sticky-cta-h")
-        ) || 0;
-        if (!h) return;
-        var r = d.getBoundingClientRect();
-        if (r.bottom > window.innerHeight - h) d.scrollIntoView({ block: "nearest" });
+      settleAfterScroll(function () {
+        clearOfBar(d);
+        setTimeout(function () { clearOfBar(d); }, 350);
       });
     });
   });

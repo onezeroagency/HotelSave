@@ -591,8 +591,8 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:
    the bar's real height; it is 0 wherever the bar is display:none, so desktop
    is untouched. --- */
 :root{--sticky-cta-h:0px}
-html{scroll-padding-bottom:calc(var(--sticky-cta-h) + 8px)}
-#faq details,#faq summary,.signup input,.signup button{scroll-margin-bottom:calc(var(--sticky-cta-h) + 8px)}
+html{scroll-padding-bottom:calc(var(--sticky-cta-h) + 16px)}
+#faq details,#faq summary,.signup input,.signup button{scroll-margin-bottom:calc(var(--sticky-cta-h) + 16px)}
 body{padding-bottom:var(--sticky-cta-h)}
 
 /* footer disclaimer now sits below the copyright bar, as the last thing on the page */
