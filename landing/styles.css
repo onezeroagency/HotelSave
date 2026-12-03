@@ -586,6 +586,15 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:
 /* sticky bar: held out of the way while the pain or offer section is on screen */
 .sticky-cta.hold{transform:translateY(110%);visibility:hidden}
 
+/* --- sticky-bar clearance (mobile): anything focused or expanded near the
+   bottom scrolls clear of the bar. --sticky-cta-h is published by app.js from
+   the bar's real height; it is 0 wherever the bar is display:none, so desktop
+   is untouched. --- */
+:root{--sticky-cta-h:0px}
+html{scroll-padding-bottom:calc(var(--sticky-cta-h) + 8px)}
+#faq details,#faq summary,.signup input,.signup button{scroll-margin-bottom:calc(var(--sticky-cta-h) + 8px)}
+body{padding-bottom:var(--sticky-cta-h)}
+
 /* footer disclaimer now sits below the copyright bar, as the last thing on the page */
 .ftr-bar + .ftr-disclaimer{margin-top:22px;border-top:1px solid var(--line-dark);padding-top:18px}
 

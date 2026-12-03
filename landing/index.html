@@ -595,6 +595,7 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
 <div class="sticky-cta" id="sticky-cta" aria-hidden="true"><a class="btn btn-accent btn-block" href="#start" tabindex="-1">Start saving</a></div>
 
 <script src="app.js" defer></script>
+<script src="/form-validate.js"></script>
 <script>
 (function () {
   // Passwordless signup: one email field. The API creates the account if it
@@ -606,6 +607,7 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
   var status = document.getElementById("signup-status");
   var done = document.getElementById("signup-done");
   if (!form) return;
+  var fieldUX = window.mrwWireEmailField ? mrwWireEmailField(email, status) : null;
 
   function show(msg, ok) {
     status.textContent = msg;
@@ -666,10 +668,16 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var mail = (email.value || "").trim();
-    if (!mail || email.validity.typeMismatch) { show("Please enter a valid email address.", false); email.focus(); return; }
+    if (!mail || email.validity.typeMismatch) {
+      if (fieldUX) fieldUX.error("Please enter a valid email address.");
+      else show("Please enter a valid email address.", false);
+      email.focus();
+      return;
+    }
     button.disabled = true;
     button.textContent = "Sending…";
     requestLink(mail, false).then(function () {
+      if (fieldUX) fieldUX.clear();
       form.hidden = true;
       done.hidden = false;
       if (window.mrwPlayCheck) window.mrwPlayCheck(document.getElementById("signup-check"));

@@ -173,6 +173,7 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
 </footer>
 
 <script src="ui.js"></script>
+<script src="/form-validate.js"></script>
 <script>
 (function () {
   var API = "https://api.myroomwatch.com";
@@ -184,6 +185,7 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
   var loadingEl = document.getElementById("dash-loading");
   var signinForm = document.getElementById("signin-form");
   var magicForm = document.getElementById("magic-form");
+  var magicFieldUX = null;
   var signinStatus = document.getElementById("signin-status");
   var dashStatus = document.getElementById("dash-status");
   var jobsEl = document.getElementById("jobs");
@@ -634,10 +636,25 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
   });
 
   // Passwordless sign-in: email in, link out.
+  if (window.mrwWireEmailField) {
+    magicFieldUX = mrwWireEmailField(document.getElementById("magic-email"), signinStatus);
+  }
   magicForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    var mail = document.getElementById("magic-email").value.trim();
+    var magicInput = document.getElementById("magic-email");
+    var mail = magicInput.value.trim();
     var btn = document.getElementById("magic-submit");
+    if (!mail || magicInput.validity.typeMismatch) {
+      if (magicFieldUX) magicFieldUX.error("Please enter a valid email address.");
+      else {
+        signinStatus.classList.remove("ok");
+        signinStatus.textContent = "Please enter a valid email address.";
+        signinStatus.hidden = false;
+      }
+      magicInput.focus();
+      return;
+    }
+    if (magicFieldUX) magicFieldUX.clear();
     signinStatus.hidden = true;
     btn.disabled = true; btn.textContent = "Sending…";
     fetch(API + "/auth/magic-link", {

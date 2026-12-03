@@ -509,3 +509,32 @@
     setRunning(true);
   }
 })();
+
+/* 9. Sticky-bar clearance: publish the bar's height as --sticky-cta-h (0 when
+   the bar is display:none, i.e. desktop), and when an FAQ item opens with its
+   answer behind the bar, scroll it clear. scroll-margin-bottom in the CSS
+   does the actual offsetting; scroll behavior is left to the page's own
+   scroll-behavior rules so reduced motion is respected. */
+(function () {
+  var bar = document.getElementById("sticky-cta");
+  if (!bar) return;
+  function setH() {
+    var h = getComputedStyle(bar).display === "none" ? 0 : (bar.offsetHeight || 0);
+    document.documentElement.style.setProperty("--sticky-cta-h", h + "px");
+  }
+  setH();
+  window.addEventListener("resize", setH);
+  document.querySelectorAll("#faq details").forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      if (!d.open) return;
+      requestAnimationFrame(function () {
+        var h = parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--sticky-cta-h")
+        ) || 0;
+        if (!h) return;
+        var r = d.getBoundingClientRect();
+        if (r.bottom > window.innerHeight - h) d.scrollIntoView({ block: "nearest" });
+      });
+    });
+  });
+})();

@@ -191,6 +191,7 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
   </div>
 </footer>
 
+<script src="/form-validate.js"></script>
 <script>
 (function () {
   var PRO_CHECKOUT_URL = "https://buy.stripe.com/dRm9AUfkK4jDeQHfU3bsc00"; // Stripe Payment Link
@@ -253,6 +254,7 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
   var status = document.getElementById("reserve-status");
   var btn = document.getElementById("reserve-submit");
   if (!form) return;
+  var fieldUX = window.mrwWireEmailField ? mrwWireEmailField(input, status) : null;
   function show(msg, good) {
     status.textContent = msg;
     status.hidden = false;
@@ -261,7 +263,13 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var mail = (input.value || "").trim();
-    if (!mail || input.validity.typeMismatch) { show("Please enter a valid email address.", false); input.focus(); return; }
+    if (!mail || input.validity.typeMismatch) {
+      if (fieldUX) fieldUX.error("Please enter a valid email address.");
+      else show("Please enter a valid email address.", false);
+      input.focus();
+      return;
+    }
+    if (fieldUX) fieldUX.clear();
     btn.disabled = true; btn.textContent = "Sending\u2026";
     // Lead event id rides in the request body too; attribution goes with it.
     var leadId = (window.crypto && crypto.randomUUID)
