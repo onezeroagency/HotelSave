@@ -18,19 +18,39 @@ logger = logging.getLogger("hotelsave.mailer")
 POSTMARK_EMAIL_URL = "https://api.postmarkapp.com/email"
 
 
-def send_email(to: str, subject: str, html_body: str, text_body: str) -> bool:
-    """Send one transactional email. Returns True when accepted (or
-    deliberately dry-run), False when delivery failed — callers that tell the
-    user "check your inbox" should log loudly on False."""
+def mask_recipient(addr: str) -> str:
+    """fh…@outlook.com-style masking for logs and stored email events: the
+    first two characters and the domain, never the full address."""
+    local, _, domain = (addr or "").partition("@")
+    return f"{local[:2]}\u2026@{domain}" if domain else (local[:2] + "\u2026")
+
+
+def send_email(
+    to: str,
+    subject: str,
+    html_body: str,
+    text_body: str,
+    *,
+    kind: str = "transactional",
+    user_id: int | None = None,
+) -> str | None:
+    """Send one transactional email. Returns the Postmark MessageID when
+    accepted (truthy), None on failure or dry-run — callers that tell the user
+    "check your inbox" should log loudly on a falsy result, and callers that
+    record delivery (welcome_sent_at) must gate on it."""
     if not settings.postmark_server_token:
-        # False, not True: nothing was delivered. Callers that record delivery
+        # None, not an id: nothing was delivered. Callers that record delivery
         # (welcome_sent_at) must never mark a customer as emailed because the
-        # token was missing; the magic-link caller only logs on False.
-        logger.info("[postmark:dry-run] to=%s subject=%r\n%s", to, subject, text_body)
-        return False
+        # token was missing; the magic-link caller only logs on a falsy result.
+        logger.info("[postmark:dry-run] to=%s subject=%r\n%s", mask_recipient(to), subject, text_body)
+        return None
 
     payload = {
-        "From": settings.postmark_from_email,
+        # The display name comes from here, never from Postmark's server or
+        # signature settings (which once leaked the account name into mail
+        # clients that fall back to it when From has no display name).
+        "From": f"{settings.postmark_from_name} <{settings.postmark_from_email}>",
+        "ReplyTo": settings.postmark_from_email,
         "To": to,
         "Subject": subject,
         "HtmlBody": html_body,
@@ -45,10 +65,16 @@ def send_email(to: str, subject: str, html_body: str, text_body: str) -> bool:
     try:
         resp = httpx.post(POSTMARK_EMAIL_URL, json=payload, headers=headers, timeout=10.0)
         resp.raise_for_status()
+        body = resp.json() if resp.content else {}
+        message_id = str(body.get("MessageID") or "")
+        logger.info(
+            "Postmark accepted %s mail: message_id=%s to=%s user_id=%s",
+            kind, message_id or "?", mask_recipient(to), user_id,
+        )
+        return message_id or "accepted"
     except httpx.HTTPError:  # pragma: no cover - network path
-        logger.exception("Postmark send failed for %s (%r)", to, subject)
-        return False
-    return True
+        logger.exception("Postmark send failed for %s (%r)", mask_recipient(to), subject)
+        return None
 
 
 def magic_link_email(link: str, expires_minutes: int) -> tuple[str, str, str]:

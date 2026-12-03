@@ -30,6 +30,12 @@ def hash_email(email: str) -> str:
     return hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest()
 
 
+def hash_external_id(user_id: int | str) -> str:
+    """Opaque per-user id for event match quality: SHA-256 of our user id,
+    never the raw id or the email."""
+    return hashlib.sha256(str(user_id).encode("utf-8")).hexdigest()
+
+
 def _scrub(text: str) -> str:
     """Strip the access token from anything headed for the logs."""
     if settings.meta_capi_token:
@@ -48,6 +54,7 @@ def send_event(
     custom_data: dict | None = None,
     client_ip: str | None = None,
     client_user_agent: str | None = None,
+    external_id: str | None = None,
 ) -> bool:
     user_data: dict = {}
     if email:
@@ -60,6 +67,8 @@ def send_event(
         user_data["client_ip_address"] = client_ip
     if client_user_agent:
         user_data["client_user_agent"] = client_user_agent
+    if external_id:
+        user_data["external_id"] = [external_id]
 
     event: dict = {
         "event_name": event_name,
@@ -81,7 +90,12 @@ def send_event(
     try:
         resp = httpx.post(
             f"{settings.meta_capi_base_url}/{settings.meta_pixel_id}/events",
-            json={"data": [event], "access_token": settings.meta_capi_token},
+            json={
+                "data": [event],
+                "access_token": settings.meta_capi_token,
+                **({"test_event_code": settings.meta_test_event_code}
+                   if settings.meta_test_event_code else {}),
+            },
             timeout=5.0,
         )
         if resp.status_code >= 400:

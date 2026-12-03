@@ -108,6 +108,10 @@ async def stripe_webhook(
                         email=user.email,
                         fbp=user.meta_fbp,
                         fbc=user.meta_fbc,
+                        # Stored signup IP/UA, never Stripe's webhook caller.
+                        client_ip=user.signup_ip,
+                        client_user_agent=user.signup_user_agent,
+                        external_id=meta_capi.hash_external_id(user.id),
                         event_source_url=f"{settings.site_base_url}/pricing",
                         custom_data={"value": value, "currency": currency, **meta_capi.CONTENT},
                     )
@@ -231,11 +235,12 @@ async def meta_browser_event(request: Request, db: Session = Depends(get_db)) ->
     fbp = clip("fbp", 128)
     fbc = clip("fbc", 512)
 
-    if email and (fbp or fbc):
+    user = None
+    if email:
         user = db.scalar(
             select(models.User).where(func.lower(models.User.email) == email)
         )
-        if user:
+        if user and (fbp or fbc):
             if fbp:
                 user.meta_fbp = fbp
             if fbc:
@@ -248,6 +253,7 @@ async def meta_browser_event(request: Request, db: Session = Depends(get_db)) ->
         email=email,
         fbp=fbp,
         fbc=fbc,
+        external_id=meta_capi.hash_external_id(user.id) if user else None,
         event_source_url=clip("event_source_url", 1024),
         custom_data=_BROWSER_EVENTS[event_name],
         client_ip=_client_ip(request),

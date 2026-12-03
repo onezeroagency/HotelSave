@@ -23,6 +23,7 @@ LIST_SIGNUPS = "RZ4A3b"  # "MyRoomWatch Signups"
 
 # Core event names the backend emits (§10). Flows trigger off these.
 EVENT_ACCOUNT_CREATED = "Account Created"  # signup → welcome/activation flow (§10)
+EVENT_ACCOUNT_VERIFIED = "Account Verified"  # first successful magic-link verification
 EVENT_BOOKING_MONITORED = "Booking Monitored"
 EVENT_PRICE_DROP_FOUND = "Price Drop Found"
 EVENT_DEADLINE_APPROACHING = "Deadline Approaching"
@@ -38,6 +39,11 @@ EVENT_NEEDS_REFUNDABLE = "Refundable Confirmation Needed"  # non-refundable book
 EVENT_PLAN_LIMIT_REACHED = "Plan Limit Reached"  # free tier already watching 1 booking (§11)
 EVENT_NEEDS_DEADLINE = "Cancellation Deadline Needed"  # deadline missing (§6a)
 EVENT_HOTEL_RESOLUTION_NEEDED = "Hotel Resolution Needed"  # ambiguous hotel (§6b)
+
+# Rebooking events: DEFINED BUT INACTIVE. Nothing may emit these until Nuitée
+# confirms the booking partnership in writing — the product stays watch-only.
+EVENT_REBOOKING_OFFERED = "Rebooking Offered"  # inactive — do not emit
+EVENT_REBOOKING_CONFIRMED = "Rebooking Confirmed"  # inactive — do not emit
 
 
 def booking_monitored_properties(job) -> dict:
@@ -175,12 +181,19 @@ def watch_profile_properties(jobs) -> dict:
     # Newest by id: ids are monotonic and always set, where created_at can come
     # back naive from SQLite and aware from Postgres.
     newest = max(jobs, key=lambda j: j.id or 0, default=None)
+    pending = [j for j in jobs if j.status in {s.value for s in JobStatus.pending()}]
     future_checkins = [j.check_in for j in active if j.check_in]
     return {
-        "watch_status": "watching" if active else ("ended" if jobs else "none"),
+        "watch_status": "watching" if active else (
+            "pending" if pending else ("ended" if jobs else "none")
+        ),
         "watch_count": len(jobs),
         "active_watch_count": len(active),
         "last_hotel": newest.hotel_name_raw if newest else None,
+        "last_city": newest.city if newest else None,
+        "last_cancellation_deadline": newest.cancellation_deadline.isoformat()
+        if newest and newest.cancellation_deadline
+        else None,
         "next_checkin_date": min(future_checkins).isoformat() if future_checkins else None,
         "last_checkout_date": max((j.check_out for j in jobs if j.check_out), default=None).isoformat()
         if any(j.check_out for j in jobs)

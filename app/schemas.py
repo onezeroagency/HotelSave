@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, field_validator
 
 from .enums import BoardType, JobStatus, PlanStatus
 from .services import rebook
@@ -30,10 +30,49 @@ class Token(BaseModel):
     token_type: str = "bearer"
 
 
+class Attribution(BaseModel):
+    """Ad attribution captured in the browser and sent with the magic-link
+    request. Everything optional; unknown keys are ignored; values are clipped
+    and stripped of control characters server-side. Never used for auth."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    utm_source: str | None = None
+    utm_medium: str | None = None
+    utm_campaign: str | None = None
+    utm_content: str | None = None
+    utm_term: str | None = None
+    fbclid: str | None = None
+    gclid: str | None = None
+    fbp: str | None = None
+    fbc: str | None = None
+    ga_client_id: str | None = None
+    referrer: str | None = None
+    landing_url: str | None = None
+    captured_at: str | None = None
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _clip(cls, v, info):
+        if v is None or not isinstance(v, str):
+            return v if isinstance(v, str) or v is None else None
+        v = "".join(ch for ch in v if ch >= " " and ch != "\x7f").strip()
+        limit = 2048 if info.field_name in ("referrer", "landing_url") else 512
+        return v[:limit] or None
+
+
 class MagicLinkRequest(BaseModel):
     email: EmailStr
     # Explicit, default-off consent; the timestamp is stored server-side.
     marketing_opt_in: bool = False
+    # Browser-captured ad attribution (optional, additive — see Attribution).
+    attribution: Attribution | None = None
+    # The browser's Meta Lead event id (dedup with the pixel); accepted for
+    # forward compatibility, not yet consumed server-side.
+    event_id: str | None = Field(default=None, max_length=64)
+    # Marks a resend of an existing request: the server behaves identically,
+    # the browser uses it to suppress marketing events.
+    resend: bool = False
 
 
 class PasswordForgot(BaseModel):

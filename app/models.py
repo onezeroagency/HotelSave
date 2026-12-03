@@ -5,6 +5,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     Date,
     DateTime,
@@ -54,6 +55,31 @@ class User(Base):
     meta_fbp: Mapped[str | None] = mapped_column(String(128))
     meta_fbc: Mapped[str | None] = mapped_column(String(512))
 
+    # Ad attribution captured with the magic-link request (§tracking). Each
+    # touch is a small dict: utm_source/medium/campaign/content/term, fbclid,
+    # gclid, referrer, landing_url, captured_at. First touch is write-once;
+    # last touch updates when a later request carries campaign params.
+    attr_first: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    attr_last: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    ga_client_id: Mapped[str | None] = mapped_column(String(64))
+    # Captured at signup for Meta CAPI event match quality only (the verifying
+    # or purchasing browser is often not the ad-click browser). Personal data:
+    # named in the privacy policy, never sent to Klaviyo.
+    signup_ip: Mapped[str | None] = mapped_column(String(64))
+    signup_user_agent: Mapped[str | None] = mapped_column(String(512))
+    attribution_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    # First successful magic-link verification; gates the one-time
+    # Account Verified / CompleteRegistration events.
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    # Magic-link delivery observability (Postmark MessageID of the last send)
+    # and suppression after a hard bounce or spam complaint.
+    last_magic_link_message_id: Mapped[str | None] = mapped_column(String(64))
+    last_magic_link_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_suppressed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_suppressed_reason: Mapped[str | None] = mapped_column(String(32))
+
     # Set once the Founding Member welcome email has actually been delivered
     # (the Stripe webhook sends it on the first upgrade to pro; a failed send
     # leaves this null so a webhook retry can complete it).
@@ -84,6 +110,23 @@ class User(Base):
         """Paying subscriber (unlimited bookings). `active` is the legacy
         spelling of pro from before the free/pro tiers existed."""
         return self.plan_status in (PlanStatus.pro.value, PlanStatus.active.value)
+
+
+class EmailEvent(Base):
+    """Postmark delivery/bounce/spam-complaint records for transactional mail
+    (the Postmark webhook writes these). Recipients are stored masked."""
+
+    __tablename__ = "email_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    message_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    record_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    recipient_masked: Mapped[str | None] = mapped_column(String(160))
+    bounce_type: Mapped[str | None] = mapped_column(String(64))
+    description: Mapped[str | None] = mapped_column(String(512))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
+    occurred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 
 class MonitoringJob(Base):

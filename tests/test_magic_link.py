@@ -23,9 +23,9 @@ def _fresh_limiter():
 def outbox(monkeypatch):
     sent = []
 
-    def fake_send(to, subject, html_body, text_body):
+    def fake_send(to, subject, html_body, text_body, **kwargs):
         sent.append({"to": to, "subject": subject, "html": html_body, "text": text_body})
-        return True
+        return "pm-test-message-id"
 
     monkeypatch.setattr(mailer, "send_email", fake_send)
     return sent

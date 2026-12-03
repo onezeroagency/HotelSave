@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database import Base, engine
-from .routers import auth, billing, inbound, jobs
+from .routers import auth, billing, inbound, jobs, webhooks
 
 logging.basicConfig(level=logging.INFO)
 
@@ -52,3 +52,4 @@ app.include_router(auth.router)
 app.include_router(jobs.router)
 app.include_router(billing.router)
 app.include_router(inbound.router)
+app.include_router(webhooks.router)

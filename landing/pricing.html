@@ -28,18 +28,24 @@ n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '955713480660923');
-fbq('track', 'PageView');
+// Marketing events only on the production site (and local dev): the app
+// preview host hotel-save.vercel.app must not pollute ad stats.
+window.MRW_TRACK = /(^|\.)myroomwatch\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+if (window.MRW_TRACK) {
+  fbq('init', '955713480660923');
+  fbq('track', 'PageView');
+}
 // Shared tracker: mrwFb(name, params, eventId) — eventId pairs the browser
 // event with its Conversions API twin for deduplication.
 window.mrwFb = function (name, params, eventId) {
-  try { fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
+  try { if (!window.MRW_TRACK) return; fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
 };
 // Server-side companion: posts the event to our API so the Conversions API
 // receives the same event_id (plus _fbp/_fbc, and the email when known).
 // text/plain keeps sendBeacon preflight-free; the API parses the body as JSON.
 window.mrwFbBeacon = function (eventName, eventId, email) {
   try {
+    if (!window.MRW_TRACK) return;
     var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
     var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
     var body = JSON.stringify({
@@ -257,29 +263,37 @@ src="https://www.facebook.com/tr?id=955713480660923&ev=PageView&noscript=1"></no
     var mail = (input.value || "").trim();
     if (!mail || input.validity.typeMismatch) { show("Please enter a valid email address.", false); input.focus(); return; }
     btn.disabled = true; btn.textContent = "Sending\u2026";
+    // Lead event id rides in the request body too; attribution goes with it.
+    var leadId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    var body = { email: mail, event_id: leadId };
+    try { if (window.mrwAttribution) body.attribution = mrwAttribution(); } catch (aErr) {}
     fetch(API + "/auth/magic-link", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: mail })
+      body: JSON.stringify(body)
     }).then(function (r) {
       if (!r.ok) return r.json().then(function (b) {
         var d = b && b.detail;
-        throw new Error(typeof d === "string" ? d : "Something went wrong. Please try again.");
+        throw new Error(r.status === 429
+          ? "You've requested a few links already \u2014 give it a couple of minutes and check your inbox (and spam folder) first."
+          : (typeof d === "string" ? d : "Something went wrong. Please try again."));
       });
-      show("Done \u2014 your sign-in link is on its way. Check your inbox.", true);
+      show("Done \u2014 your sign-in link is on its way. Check your inbox. Can't find it? Check spam or junk; it's sent from hello@myroomwatch.com.", true);
       form.hidden = true;
-      // Lead events on the same successful magic-link response as the
-      // homepage form: Meta (browser + CAPI twin by event id) and GA4.
+      // Lead pair once per address per session, never on failures.
       try {
-        var leadId = (window.crypto && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-        if (window.mrwFb) mrwFb("Lead", {}, leadId);
-        if (window.mrwFbBeacon) mrwFbBeacon("Lead", leadId, mail);
-        if (window.mrwGa) mrwGa("generate_lead", Object.assign(
-          { method: "magic_link", page_path: location.pathname, engagement_time_msec: 1 },
-          window.mrwAttrUtms ? mrwAttrUtms() : {}
-        ));
+        var gk = "mrw_lead_" + mail.toLowerCase();
+        if (!sessionStorage.getItem(gk)) {
+          if (window.mrwFb) mrwFb("Lead", {}, leadId);
+          if (window.mrwFbBeacon) mrwFbBeacon("Lead", leadId, mail);
+          if (window.mrwGa) mrwGa("generate_lead", Object.assign(
+            { method: "magic_link", page_path: location.pathname, engagement_time_msec: 1 },
+            window.mrwAttrUtms ? mrwAttrUtms() : {}
+          ));
+          sessionStorage.setItem(gk, "1");
+        }
       } catch (evErr) {}
     }).catch(function (err) {
       show(err.message || "Something went wrong. Please try again.", false);

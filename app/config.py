@@ -132,6 +132,16 @@ class Settings(BaseSettings):
     ga4_measurement_api_secret: str | None = None
     ga4_mp_debug: bool = False
 
+    # Meta CAPI test routing (Events Manager "Test Events" code). Unset in
+    # production; when set, every CAPI event carries it.
+    meta_test_event_code: str | None = None
+
+    # Postmark webhook (delivery/bounce/spam-complaint callbacks): shared
+    # secret the webhook URL must present. Unset -> endpoint refuses all.
+    postmark_webhook_secret: str | None = None
+    # From display name for transactional mail.
+    postmark_from_name: str = "MyRoomWatch"
+
 
     @property
     def cors_origin_list(self) -> list[str]:

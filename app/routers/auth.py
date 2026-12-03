@@ -24,7 +24,7 @@ from ..security import (
     verify_password,
     verify_reset_token,
 )
-from ..services import klaviyo, mailer
+from ..services import attribution, klaviyo, mailer, meta_capi
 from ..services.ratelimit import magic_link_limiter
 
 logger = logging.getLogger("hotelsave.auth")
@@ -114,20 +114,50 @@ def request_magic_link(
         user.marketing_opt_in_at = datetime.now(timezone.utc)
         newly_opted_in = True
 
+    # Fold in browser-captured ad attribution and the request's IP/UA (for
+    # Meta CAPI match quality later). First touch is write-once.
+    attribution.apply_to_user(
+        user,
+        payload.attribution,
+        created=created,
+        client_ip=_client_ip(request),
+        user_agent=request.headers.get("user-agent"),
+    )
     user.magic_nonce = secrets.token_urlsafe(24)
     db.commit()
     db.refresh(user)
 
+    if user.email_suppressed_at:
+        # Hard bounce / spam complaint on record: stop mailing the address.
+        # The response stays identical so account existence is never revealed.
+        logger.info(
+            "Magic link NOT sent (suppressed: %s) for %s",
+            user.email_suppressed_reason, mailer.mask_recipient(user.email),
+        )
+        return {"detail": "Check your email for a sign-in link."}
+
     token = create_magic_token(user.id, user.magic_nonce, new_account=created)
     link = f"{settings.api_base_url}/auth/magic-link/verify?token={token}"
     subject, html, text = mailer.magic_link_email(link, settings.magic_link_expire_minutes)
-    if not mailer.send_email(user.email, subject, html, text):
+    message_id = mailer.send_email(
+        user.email, subject, html, text, kind="magic_link", user_id=user.id
+    )
+    if message_id:
+        user.last_magic_link_message_id = str(message_id)[:64]
+        user.last_magic_link_sent_at = datetime.now(timezone.utc)
+        db.commit()
+    else:
         # The user is told to check their inbox either way; a dropped send is
         # a silent dead end, so make it loud in the logs.
-        logger.error("Magic link email NOT delivered for %s", user.email)
+        logger.error("Magic link email NOT delivered for %s", mailer.mask_recipient(user.email))
+
+    # Which page's form made the request (home / pricing), from the Referer.
+    referer = request.headers.get("referer") or ""
+    signup_page = "pricing" if "/pricing" in referer else "home"
 
     try:
         if created:
+            attr_props = attribution.klaviyo_properties(user, signup_page=signup_page)
             klaviyo.emit_event(
                 klaviyo.EVENT_ACCOUNT_CREATED,
                 user.email,
@@ -138,9 +168,20 @@ def request_magic_link(
                     "marketing_opt_in_at": user.marketing_opt_in_at.isoformat()
                     if user.marketing_opt_in_at
                     else None,
+                    **attr_props,
                 },
             )
             klaviyo.register_signup(user.email, user.marketing_opt_in, user.marketing_opt_in_at)
+            # Profile mirror of the same keys (plus the props the audit found
+            # missing on live profiles), so segmentation works without events.
+            klaviyo.upsert_profile(
+                user.email,
+                {
+                    "signup_source": "web-magic-link",
+                    "forward_to": "save@myroomwatch.com",
+                    **attr_props,
+                },
+            )
         elif newly_opted_in:
             # Consent arrived after the account existed: record it on the
             # profile and subscribe, exactly as a fresh opt-in would have.
@@ -159,7 +200,7 @@ def request_magic_link(
 
 
 @router.get("/magic-link/verify")
-def verify_magic_link(token: str, db: Session = Depends(get_db)) -> RedirectResponse:
+def verify_magic_link(token: str = "", db: Session = Depends(get_db)) -> RedirectResponse:
     """Consume a magic link: rotate the nonce (single use), mint the normal
     session JWT, and land the user in the dashboard. The JWT travels in the
     URL fragment so it never reaches server logs or Referer headers."""
@@ -168,22 +209,82 @@ def verify_magic_link(token: str, db: Session = Depends(get_db)) -> RedirectResp
         u = db.get(models.User, int(user_id))
         return u.magic_nonce if u else None
 
-    user_id = verify_magic_token(token, lookup)
+    user_id = verify_magic_token(token, lookup) if token else None
     if user_id is None:
+        # Friendly dead end for unknown/expired/used/missing tokens: the
+        # dashboard shows "request a fresh one". Never reveal which case it
+        # was, never log the token.
+        logger.info("Magic-link verify failed (invalid or expired token)")
         return RedirectResponse(
             f"{settings.site_base_url}/dashboard.html?magic=invalid",
             status_code=status.HTTP_303_SEE_OTHER,
         )
     user = db.get(models.User, int(user_id))
     user.magic_nonce = None  # consumed — the same token can never verify again
+
+    first_verification = user.verified_at is None
+    reg_event_id = f"reg-{user.id}"
+    if first_verification:
+        user.verified_at = datetime.now(timezone.utc)
     db.commit()
+    logger.info(
+        "Magic-link verify succeeded for user %s%s",
+        user.id, " (first verification)" if first_verification else "",
+    )
+
+    if first_verification:
+        # The real "account exists" moment. Klaviyo gets Account Verified (the
+        # Welcome flow keeps triggering on Account Created, untouched), and
+        # Meta gets a server-side CompleteRegistration with the attribution
+        # stored at signup — the verifying browser (mail app) is usually not
+        # the ad-click browser, so the stored fbp/fbc/IP/UA are what match.
+        try:
+            minutes = None
+            verified_at = user.verified_at
+            if verified_at.tzinfo is None:  # SQLite returns naive datetimes
+                verified_at = verified_at.replace(tzinfo=timezone.utc)
+            if user.created_at:
+                created_at = user.created_at
+                if created_at.tzinfo is None:
+                    created_at = created_at.replace(tzinfo=timezone.utc)
+                minutes = round((verified_at - created_at).total_seconds() / 60, 1)
+            klaviyo.emit_event(
+                klaviyo.EVENT_ACCOUNT_VERIFIED,
+                user.email,
+                {
+                    "signup_source": "web-magic-link",
+                    "verified_at": verified_at.isoformat(),
+                    **({"minutes_to_verify": minutes} if minutes is not None else {}),
+                    **attribution.klaviyo_properties(user),
+                },
+            )
+            klaviyo.upsert_profile(
+                user.email, {"account_verified_at": user.verified_at.isoformat()}
+            )
+        except Exception:  # pragma: no cover - klaviyo client handles its errors
+            logger.exception("Account Verified sync failed for user %s", user.id)
+        meta_capi.send_event(
+            "CompleteRegistration",
+            reg_event_id,
+            email=user.email,
+            fbp=user.meta_fbp,
+            fbc=user.meta_fbc,
+            client_ip=user.signup_ip,
+            client_user_agent=user.signup_user_agent,
+            external_id=meta_capi.hash_external_id(user.id),
+            event_source_url=f"{settings.site_base_url}/dashboard",
+        )
+
     session_token = create_access_token(user.id)
     # &new=1 marks the first sign-in of an account this link's request created,
-    # so the dashboard fires its one-time registration event. It rides in the
-    # fragment with the token, out of server logs and Referer headers.
+    # so the dashboard fires its one-time registration event; &regid carries
+    # the server CompleteRegistration's event id so the browser pixel twin
+    # deduplicates against it. Both ride in the fragment with the token, out
+    # of server logs and Referer headers.
     new_flag = "&new=1" if magic_token_is_new_account(token) else ""
+    reg_flag = f"&regid={reg_event_id}" if first_verification else ""
     return RedirectResponse(
-        f"{settings.site_base_url}/dashboard.html#token={session_token}{new_flag}",
+        f"{settings.site_base_url}/dashboard.html#token={session_token}{new_flag}{reg_flag}",
         status_code=status.HTTP_303_SEE_OTHER,
     )
 

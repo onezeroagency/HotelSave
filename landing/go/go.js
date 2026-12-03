@@ -19,9 +19,23 @@
   // GA4 cta_click on every Start saving / Founding link. Non-blocking: no
   // preventDefault, one event per click; cta_location distinguishes the
   // sticky bar, the final offer and inline links.
+  // Optional Meta ViewContent on /go CTA clicks — OFF until Ilja turns it on.
+  var MRW_GO_VIEWCONTENT = false;
   document.addEventListener("click", function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest("a[data-cta]") : null;
-    if (!a || !window.mrwGa) return;
+    if (!a) return;
+    try {
+      if (MRW_GO_VIEWCONTENT && window.mrwFb) {
+        var vcId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "vc-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        mrwFb("ViewContent", {
+          content_name: location.pathname.split("/").pop(),
+          content_type: "landing_page"
+        }, vcId);
+      }
+    } catch (e) {}
+    if (!window.mrwGa) return;
     try {
       var q = new URLSearchParams(location.search);
       mrwGa("cta_click", {

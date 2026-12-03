@@ -138,9 +138,12 @@ def test_watch_profile_properties_shapes():
         "watch_count": 3,
         "active_watch_count": 2,
         "last_hotel": "Gamma",
+        "last_city": p["last_city"],  # job factory's city, shape-checked below
+        "last_cancellation_deadline": p["last_cancellation_deadline"],
         "next_checkin_date": "2027-01-10",
         "last_checkout_date": "2027-02-04",
     }
+    assert "last_city" in p and "last_cancellation_deadline" in p
     assert klaviyo.watch_profile_properties([b])["watch_status"] == "ended"
     assert klaviyo.watch_profile_properties([])["watch_status"] == "none"
     assert klaviyo.watch_profile_properties([])["last_hotel"] is None

@@ -126,18 +126,24 @@ n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '955713480660923');
-fbq('track', 'PageView');
+// Marketing events only on the production site (and local dev): the app
+// preview host hotel-save.vercel.app must not pollute ad stats.
+window.MRW_TRACK = /(^|\.)myroomwatch\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+if (window.MRW_TRACK) {
+  fbq('init', '955713480660923');
+  fbq('track', 'PageView');
+}
 // Shared tracker: mrwFb(name, params, eventId) — eventId pairs the browser
 // event with its Conversions API twin for deduplication.
 window.mrwFb = function (name, params, eventId) {
-  try { fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
+  try { if (!window.MRW_TRACK) return; fbq('track', name, params || {}, eventId ? { eventID: eventId } : undefined); } catch (e) {}
 };
 // Server-side companion: posts the event to our API so the Conversions API
 // receives the same event_id (plus _fbp/_fbc, and the email when known).
 // text/plain keeps sendBeacon preflight-free; the API parses the body as JSON.
 window.mrwFbBeacon = function (eventName, eventId, email) {
   try {
+    if (!window.MRW_TRACK) return;
     var fbp = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
     var fbc = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
     var body = JSON.stringify({
